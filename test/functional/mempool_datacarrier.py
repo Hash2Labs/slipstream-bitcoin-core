@@ -57,35 +57,41 @@ class DataCarrierTest(BitcoinTestFramework):
         self.log.info("Testing null data transaction with default -datacarrier and -datacarriersize values.")
         self.test_null_data_transaction(node=self.nodes[0], data=default_size_data, success=True)
 
+        # MARATHON Slipstream - Allows any length of OP_RETURN script to be executed.
         self.log.info("Testing a null data transaction larger than allowed by the default -datacarriersize value.")
-        self.test_null_data_transaction(node=self.nodes[0], data=too_long_data, success=False)
+        self.test_null_data_transaction(node=self.nodes[0], data=too_long_data, success=True)
 
+        # MARATHON Slipstream - Does not check for data carrier size arg.
         self.log.info("Testing a null data transaction with -datacarrier=false.")
-        self.test_null_data_transaction(node=self.nodes[1], data=default_size_data, success=False)
+        self.test_null_data_transaction(node=self.nodes[1], data=default_size_data, success=True)
 
+        # MARATHON Slipstream - Does not check for oversized data carriers.
         self.log.info("Testing a null data transaction with a size larger than accepted by -datacarriersize.")
-        self.test_null_data_transaction(node=self.nodes[2], data=default_size_data, success=False)
+        self.test_null_data_transaction(node=self.nodes[2], data=default_size_data, success=True)
 
         self.log.info("Testing a null data transaction with a size smaller than accepted by -datacarriersize.")
         self.test_null_data_transaction(node=self.nodes[2], data=small_data, success=True)
 
+        # MARATHON Slipstream - Will always accept any OP_RETURN script even if no data is included.
         self.log.info("Testing a null data transaction with no data.")
         self.test_null_data_transaction(node=self.nodes[0], data=None, success=True)
-        self.test_null_data_transaction(node=self.nodes[1], data=None, success=False)
+        self.test_null_data_transaction(node=self.nodes[1], data=None, success=True)
         self.test_null_data_transaction(node=self.nodes[2], data=None, success=True)
         self.test_null_data_transaction(node=self.nodes[3], data=None, success=True)
 
+        # MARATHON Slipstream - Will always accept any OP_RETURN script even if empty.
         self.log.info("Testing a null data transaction with zero bytes of data.")
         self.test_null_data_transaction(node=self.nodes[0], data=zero_bytes, success=True)
-        self.test_null_data_transaction(node=self.nodes[1], data=zero_bytes, success=False)
+        self.test_null_data_transaction(node=self.nodes[1], data=zero_bytes, success=True)
         self.test_null_data_transaction(node=self.nodes[2], data=zero_bytes, success=True)
         self.test_null_data_transaction(node=self.nodes[3], data=zero_bytes, success=True)
 
+        # MARATHON Slipstream - Will accept any OP_RETURN script even if just one character.
         self.log.info("Testing a null data transaction with one byte of data.")
         self.test_null_data_transaction(node=self.nodes[0], data=one_byte, success=True)
-        self.test_null_data_transaction(node=self.nodes[1], data=one_byte, success=False)
+        self.test_null_data_transaction(node=self.nodes[1], data=one_byte, success=True)
         self.test_null_data_transaction(node=self.nodes[2], data=one_byte, success=True)
-        self.test_null_data_transaction(node=self.nodes[3], data=one_byte, success=False)
+        self.test_null_data_transaction(node=self.nodes[3], data=one_byte, success=True)
 
 
 if __name__ == '__main__':

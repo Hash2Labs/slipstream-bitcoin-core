@@ -71,7 +71,8 @@ DEFAULT_ANCESTOR_LIMIT = 25    # default max number of in-mempool ancestors
 DEFAULT_DESCENDANT_LIMIT = 25  # default max number of in-mempool descendants
 
 # Default setting for -datacarriersize. 80 bytes of data, +1 for OP_RETURN, +2 for the pushdata opcodes.
-MAX_OP_RETURN_RELAY = 83
+# MARATHON Slipstream Override - 993000 which is the max script length in Bitcoin Core - For testing this is big enough to use 4mm WU but wont cause oversize transaction
+MAX_OP_RETURN_RELAY = 993000
 
 DEFAULT_MEMPOOL_EXPIRY_HOURS = 336  # hours
 
