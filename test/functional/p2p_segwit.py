@@ -1260,9 +1260,12 @@ class SegWitTest(BitcoinTestFramework):
         tx3.vin.append(CTxIn(COutPoint(tx2.sha256, 0), b""))
         tx3.wit.vtxinwit.append(CTxInWitness())
 
-        # Add too-large for IsStandard witness and check that it does not enter reject filter
+        BLOCK_MAX_WEIGHT_UNITS = 4000000
+        RELAY_TX_WEIGHT_UNITS = BLOCK_MAX_WEIGHT_UNITS - 4000
+        # MARATHON SLIPSTEAM TEST
+        # Add a too-large for IsStandard() default in Bitcoin Core and check that is is not invalidated due to size
         p2sh_script = CScript([OP_TRUE])
-        witness_script2 = CScript([b'a' * 400000])
+        witness_script2 = CScript([b'a' * (RELAY_TX_WEIGHT_UNITS)])
         tx3.vout.append(CTxOut(tx2.vout[0].nValue - 1000, script_to_p2sh_script(p2sh_script)))
         tx3.wit.vtxinwit[0].scriptWitness.stack = [witness_script2]
         tx3.rehash()
