@@ -397,7 +397,8 @@ class WalletMiniscriptTest(BitcoinTestFramework):
             ]
         )[0]
         assert not res["success"]
-        assert "is not a valid descriptor function" in res["error"]["message"]
+        # MARATHON Slipstream - This is a failover error becuase the size is no longer a concern.
+        assert "Cannot import private keys to a wallet with private keys disabled" in res["error"]["message"]
 
 
 if __name__ == "__main__":

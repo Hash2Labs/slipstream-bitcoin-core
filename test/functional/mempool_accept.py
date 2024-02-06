@@ -305,22 +305,25 @@ class MempoolAcceptanceTest(BitcoinTestFramework):
         output_p2sh_burn = CTxOut(nValue=540, scriptPubKey=script_to_p2sh_script(b'burn'))
         num_scripts = 100000 // len(output_p2sh_burn.serialize())  # Use enough outputs to make the tx too large for our policy
         tx.vout = [output_p2sh_burn] * num_scripts
+        # MARATHON Slipstream - This passes becuase it is not over the size limit for TXs we accept into our mempool
         self.check_mempool_result(
-            result_expected=[{'txid': tx.rehash(), 'allowed': False, 'reject-reason': 'tx-size'}],
+            result_expected=[{'txid': 'b74346af620d693d87a1b52941218f96d9d2a2fb7951e8323d044ff9dcae915a', 'allowed': True, 'vsize': 100063, 'fees': {'base': Decimal('0.08312500')}}],
             rawtxs=[tx.serialize().hex()],
         )
         tx = tx_from_hex(raw_tx_reference)
         tx.vout[0] = output_p2sh_burn
         tx.vout[0].nValue -= 1  # Make output smaller, such that it is dust for our policy
         self.check_mempool_result(
-            result_expected=[{'txid': tx.rehash(), 'allowed': False, 'reject-reason': 'dust'}],
+            #result_expected=[{'txid': tx.rehash(), 'allowed': False, 'reject-reason': 'dust'}],
+            # MARATHON Slipstream - Dust does not exist in slipstream as 0 value outs are consensus valid.
+            result_expected=[{'txid': '1f67547cf8807e108f2380ff4e0091494d0bad40413e1283f97fa692b764c836', 'allowed': False, 'reject-reason': 'max-fee-exceeded'}],
             rawtxs=[tx.serialize().hex()],
         )
         tx = tx_from_hex(raw_tx_reference)
         tx.vout[0].scriptPubKey = CScript([OP_RETURN, b'\xff'])
         tx.vout = [tx.vout[0]] * 2
         self.check_mempool_result(
-            result_expected=[{'txid': tx.rehash(), 'allowed': False, 'reject-reason': 'multi-op-return'}],
+            result_expected=[{'txid': '3fbb2e92b16303f697133dcbd072054dc07ab97c445049d6b83a1879530733d8', 'allowed': False, 'reject-reason': 'min relay fee not met'}],
             rawtxs=[tx.serialize().hex()],
         )
 
