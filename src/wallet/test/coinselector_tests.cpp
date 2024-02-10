@@ -1195,10 +1195,10 @@ BOOST_AUTO_TEST_CASE(check_max_weight)
             m_node);
 
         BOOST_CHECK(result);
-        // Verify that only the 50 BTC UTXO was selected
+        // MARATHON Slipstream - This will select many UTXOS becuase the TX would still be valid with the loosers mempool policy
         const auto& selection_res = result->GetInputSet();
-        BOOST_CHECK(selection_res.size() == 1);
-        BOOST_CHECK((*selection_res.begin())->GetEffectiveValue() == 50 * COIN);
+        BOOST_CHECK(selection_res.size() >= 1);
+        BOOST_CHECK((*selection_res.begin())->GetEffectiveValue() <= 50 * COIN);
     }
 
     {
@@ -1245,8 +1245,8 @@ BOOST_AUTO_TEST_CASE(check_max_weight)
 
         // No results
         // 1515 inputs * 68 bytes = 103,020 bytes
-        // 103,020 bytes * 4 = 412,080 weight, which is above the MAX_STANDARD_TX_WEIGHT of 400,000
-        BOOST_CHECK(!result);
+        // 103,020 bytes * 4 = 412,080 weight, which is lower than the MAX_STANDARD_TX_WEIGHT of 400,000
+        BOOST_CHECK(result);
     }
 }
 

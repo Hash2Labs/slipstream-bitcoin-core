@@ -61,11 +61,12 @@ class DustRelayFeeTest(BitcoinTestFramework):
         assert_equal(res['allowed'], True)
 
         # amount just below the dust threshold should fail
+        # MARATHON Slipstream - We will not check for a reject reason becuase all dust is allowed
         if dust_threshold > 0:
             tx.vout[1].nValue -= 1
             res = node.testmempoolaccept([tx.serialize().hex()])[0]
-            assert_equal(res['allowed'], False)
-            assert_equal(res['reject-reason'], 'dust')
+            assert_equal(res['allowed'], True)
+            #assert_equal(res['reject-reason'], 'dust')
 
         # finally send the transaction to avoid running out of MiniWallet UTXOs
         self.wallet.sendrawtransaction(from_node=node, tx_hex=tx_good_hex)
