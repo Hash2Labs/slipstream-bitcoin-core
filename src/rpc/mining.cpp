@@ -1079,6 +1079,79 @@ static RPCHelpMan submitheader()
     };
 }
 
+/**
+ * MARATHONG Slipstream
+ * @desc: Validates that a block template meets consensus rules
+ *        and 'should' be attachable to the chain tip
+ */
+static RPCHelpMan validateblocktemplate()
+{
+    // We allow 2 arguments for compliance with BIP22. Argument 2 is ignored.
+    return RPCHelpMan{"validateblocktemplate",
+        "\nAttempts to validate new block template to network.\n"
+        "See https://en.bitcoin.it/wiki/BIP_0022 for full specification.\n",
+        {
+            {"hexdata", RPCArg::Type::STR_HEX, RPCArg::Optional::NO, "the hex-encoded block data to submit"},
+        },
+        {
+            RPCResult{"If the block was accepted", RPCResult::Type::BOOL, "", "Return true if block is valid"}
+        },
+        RPCExamples{
+             HelpExampleCli("validateblocktemplate", "\"mydata\"")
+            + HelpExampleRpc("validateblocktemplate", "\"mydata\"")
+                },
+        [&](const RPCHelpMan& self, const JSONRPCRequest& request) -> UniValue
+{
+    // Hex decode check
+    std::shared_ptr<CBlock> blockptr = std::make_shared<CBlock>();
+    CBlock& block = *blockptr;
+    if (!DecodeHexBlk(block, request.params[0].get_str())) {
+        //LogPrintf("Block decode failed");
+        return false;
+    }
+
+    // Block has no TXs or the first transaction is not a coinbase
+    if (block.vtx.empty() || !block.vtx[0]->IsCoinBase()) {
+        //LogPrintf("Block does not start with a coinbase");
+        return false;
+    }
+
+    //LogPrintf("validation line 3 \n");
+    ChainstateManager& chainman = EnsureAnyChainman(request.context);
+    uint256 hash = block.GetHash();
+    {
+        LOCK(cs_main);
+        const CBlockIndex* pindex = chainman.m_blockman.LookupBlockIndex(hash);
+        if (pindex) {
+            if (pindex->IsValid(BLOCK_VALID_SCRIPTS)) {
+                //LogPrintf("duplicate");
+                return false;
+            } else if (pindex->nStatus & BLOCK_FAILED_MASK) {
+                //LogPrintf("duplicate");
+                return false;
+            }
+        }
+    }
+    RegenerateCommitments(block,chainman);
+    {
+        LOCK(cs_main);
+        //LogPrintf("validation line 4 \n");
+        BlockValidationState state;
+        if (!TestBlockValidity(
+                state, chainman.GetParams(), chainman.ActiveChainstate(),
+                block, chainman.m_blockman.LookupBlockIndex(block.hashPrevBlock),
+                GetAdjustedTime, false, false, true)
+            ) {
+            //LogPrintf("TestBlockValidity failed: %s", state.ToString());
+            return false;
+        }
+    }
+
+    return true;
+},
+    };
+}
+
 void RegisterMiningRPCCommands(CRPCTable& t)
 {
     static const CRPCCommand commands[]{
@@ -1087,9 +1160,9 @@ void RegisterMiningRPCCommands(CRPCTable& t)
         {"mining", &prioritisetransaction},
         {"mining", &getprioritisedtransactions},
         {"mining", &getblocktemplate},
+        {"mining", &validateblocktemplate},
         {"mining", &submitblock},
         {"mining", &submitheader},
-
         {"hidden", &generatetoaddress},
         {"hidden", &generatetodescriptor},
         {"hidden", &generateblock},

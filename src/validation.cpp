@@ -4214,10 +4214,18 @@ bool TestBlockValidity(BlockValidationState& state,
                        CBlockIndex* pindexPrev,
                        const std::function<NodeClock::time_point()>& adjusted_time_callback,
                        bool fCheckPOW,
-                       bool fCheckMerkleRoot)
+                       bool fCheckMerkleRoot,
+                       bool fChaintipAssert)
 {
     AssertLockHeld(cs_main);
-    assert(pindexPrev && pindexPrev == chainstate.m_chain.Tip());
+
+    // MARATHON Slipstream - Use fChaintipAssert to handle validatetemplate()
+    if(fChaintipAssert)
+        assert(pindexPrev && pindexPrev == chainstate.m_chain.Tip());
+    else if(pindexPrev && pindexPrev != chainstate.m_chain.Tip()) {
+        return false;
+    }
+
     CCoinsViewCache viewNew(&chainstate.CoinsTip());
     uint256 block_hash(block.GetHash());
     CBlockIndex indexDummy(block);
