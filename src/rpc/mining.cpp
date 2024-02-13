@@ -1140,7 +1140,7 @@ static RPCHelpMan validateblocktemplate()
         if (!TestBlockValidity(
                 state, chainman.GetParams(), chainman.ActiveChainstate(),
                 block, chainman.m_blockman.LookupBlockIndex(block.hashPrevBlock),
-                GetAdjustedTime, false, false, true)
+                GetAdjustedTime, false, false, false)
             ) {
             //LogPrintf("TestBlockValidity failed: %s", state.ToString());
             return false;
