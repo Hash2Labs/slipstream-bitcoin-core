@@ -911,19 +911,19 @@ BOOST_AUTO_TEST_CASE(test_IsStandard)
 
     // Check tx-size (non-standard if transaction weight is > MAX_STANDARD_TX_WEIGHT)
     t.vin.clear();
-    t.vin.resize(24365); // size per input (empty scriptSig): 41 bytes
-    t.vout[0].scriptPubKey = CScript() << OP_RETURN << std::vector<unsigned char>(12, 0); // output size: 30 bytes
+    t.vin.resize(24340); // size per input (empty scriptSig): 41 bytes
+    t.vout[0].scriptPubKey = CScript() << OP_RETURN << std::vector<unsigned char>(37, 0); // output size: 30 bytes
     // tx header:                12 bytes =>     48 vbytes
     // 2438 inputs: 2438*41 = 99958 bytes => 399832 vbytes
     //    1 output:              30 bytes =>    120 vbytes
     //                      ===============================
     //                                total: 400000 vbytes
-    BOOST_CHECK_EQUAL(GetTransactionWeight(CTransaction(t)), 3996000);
+    BOOST_CHECK_EQUAL(GetTransactionWeight(CTransaction(t)), 3992000);
     CheckIsStandard(t);
 
     // increase output size by one byte, so we end up with 400004 vbytes
-    t.vout[0].scriptPubKey = CScript() << OP_RETURN << std::vector<unsigned char>(13, 0); // output size: 31 bytes
-    BOOST_CHECK_EQUAL(GetTransactionWeight(CTransaction(t)), 3996004);
+    t.vout[0].scriptPubKey = CScript() << OP_RETURN << std::vector<unsigned char>(38, 0); // output size: 31 bytes
+    BOOST_CHECK_EQUAL(GetTransactionWeight(CTransaction(t)), 3992004);
     CheckIsNotStandard(t, "tx-size");
 
     // Check bare multisig (standard if policy flag g_bare_multi is set)
