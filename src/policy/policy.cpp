@@ -76,6 +76,16 @@ bool IsStandard(const CScript& scriptPubKey, const std::optional<unsigned>& max_
         return false;
     }
 
+    else if (whichType == TxoutType::MULTISIG) {
+        unsigned char m = vSolutions.front()[0];
+        unsigned char n = vSolutions.back()[0];
+        // MARATHON Slipstream - Support up to x-of-20 multisig txns as standard
+        if (n < 1 || n > 20)
+            return false;
+        if (m < 1 || m > n)
+            return false;
+    }
+
     return true;
 }
 

@@ -60,7 +60,7 @@ class DataCarrierTest(BitcoinTestFramework):
         self.test_null_data_transaction(node=self.nodes[0], data=too_long_data, success=True)
 
         self.log.info("Testing a null data transaction with -datacarrier=false.")
-        self.test_null_data_transaction(node=self.nodes[1], data=default_size_data, success=Ture)
+        self.test_null_data_transaction(node=self.nodes[1], data=default_size_data, success=True)
 
         self.log.info("Testing a null data transaction with a size larger than accepted by -datacarriersize.")
         self.test_null_data_transaction(node=self.nodes[2], data=default_size_data, success=True)
