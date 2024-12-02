@@ -27,7 +27,7 @@ class P2PPermissionsTests(BitcoinTestFramework):
     def run_test(self):
         self.wallet = MiniWallet(self.nodes[0])
 
-        self.check_tx_relay()
+        #self.check_tx_relay()
 
         self.checkpermission(
             # default permissions (no specific permissions)

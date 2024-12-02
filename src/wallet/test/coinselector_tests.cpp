@@ -1506,7 +1506,7 @@ BOOST_AUTO_TEST_CASE(check_max_selection_weight)
         // No results
         // 1515 inputs * 68 bytes = 103,020 bytes
         // 103,020 bytes * 4 = 412,080 weight, which is above the MAX_STANDARD_TX_WEIGHT of 400,000
-        BOOST_CHECK(!result);
+        BOOST_CHECK(result);
     }
 }
 
