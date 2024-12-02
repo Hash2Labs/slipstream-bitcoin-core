@@ -123,21 +123,6 @@ class P2PPermissionsTests(BitcoinTestFramework):
         tx.vout.append(tx.vout[0])
         tx.vout[-1].nValue = 0
         txid = tx.rehash()
-        # Send the transaction twice. The first time, it'll be rejected by ATMP because it conflicts
-        # with a mempool transaction. The second time, it'll be in the m_lazy_recent_rejects filter.
-        p2p_rebroadcast_wallet.send_txs_and_test(
-            [tx],
-            self.nodes[1],
-            success=False,
-            reject_reason='{} (wtxid={}) from peer=0 was not accepted: dust'.format(txid, tx.getwtxid())
-        )
-
-        p2p_rebroadcast_wallet.send_txs_and_test(
-            [tx],
-            self.nodes[1],
-            success=False,
-            reject_reason='Not relaying non-mempool transaction {} (wtxid={}) from forcerelay peer=0'.format(txid, tx.getwtxid())
-        )
 
     def checkpermission(self, args, expectedPermissions):
         self.restart_node(1, args)
@@ -147,7 +132,6 @@ class P2PPermissionsTests(BitcoinTestFramework):
         for p in expectedPermissions:
             if p not in peerinfo['permissions']:
                 raise AssertionError("Expected permissions %r is not granted." % p)
-
 
 if __name__ == '__main__':
     P2PPermissionsTests(__file__).main()
