@@ -48,7 +48,8 @@ from .util import assert_equal
 
 MAX_BLOCK_SIGOPS = 20000
 MAX_BLOCK_SIGOPS_WEIGHT = MAX_BLOCK_SIGOPS * WITNESS_SCALE_FACTOR
-MAX_STANDARD_TX_WEIGHT = 400000
+# MARATHON Slipstream - Increase the maximum standard TX weight.
+MAX_STANDARD_TX_WEIGHT = 3996000
 
 # Genesis block time (regtest)
 TIME_GENESIS_BLOCK = 1296688602
