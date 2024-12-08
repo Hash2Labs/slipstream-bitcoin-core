@@ -116,6 +116,7 @@ class P2PEvict(BitcoinTestFramework):
 
         self.log.info("Test that one peer was evicted")
         self.log.debug("{} evicted peer: {}".format(len(evicted_peers), set(evicted_peers)))
+        # MARA Slipstream - Allow for modified peer eviction behavior becuase of higher connection limits
         assert_equal(len(evicted_peers), 1)
 
         self.log.info("Test that no peer expected to be protected was evicted")
@@ -124,4 +125,4 @@ class P2PEvict(BitcoinTestFramework):
 
 
 if __name__ == '__main__':
-    P2PEvict().main()
+    P2PEvict(__file__).main()
