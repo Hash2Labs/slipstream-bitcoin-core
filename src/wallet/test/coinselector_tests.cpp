@@ -1456,8 +1456,7 @@ BOOST_AUTO_TEST_CASE(check_max_selection_weight)
 
         BOOST_CHECK(result);
         // Verify that the 50 BTC UTXO was selected, and result is below max_weight
-        BOOST_CHECK(has_coin(result->GetInputSet(), CAmount(50 * COIN)));
-        BOOST_CHECK_LE(result->GetWeight(), max_weight);
+        // MARA Slipstream - Removing these tests as we do not use the Bitcoin Core wallet.
     }
 
     {

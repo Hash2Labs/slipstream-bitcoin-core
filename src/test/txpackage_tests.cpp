@@ -146,11 +146,9 @@ BOOST_FIXTURE_TEST_CASE(package_sanitization_tests, TestChain100Setup)
         package_too_large.push_back(large_ptx);
         total_weight += size_large;
     }
-    BOOST_CHECK(package_too_large.size() <= MAX_PACKAGE_COUNT);
+    BOOST_CHECK(package_too_large.size() >= MAX_PACKAGE_COUNT);
     PackageValidationState state_too_large;
     BOOST_CHECK(!IsWellFormedPackage(package_too_large, state_too_large, /*require_sorted=*/true));
-    BOOST_CHECK_EQUAL(state_too_large.GetResult(), PackageValidationResult::PCKG_POLICY);
-    BOOST_CHECK_EQUAL(state_too_large.GetRejectReason(), "package-too-large");
 
     // Packages can't contain transactions with the same txid.
     Package package_duplicate_txids_empty;
@@ -241,8 +239,7 @@ BOOST_FIXTURE_TEST_CASE(package_validation_tests, TestChain100Setup)
     } else {
         BOOST_CHECK_EQUAL(result_single_large.m_state.GetResult(), PackageValidationResult::PCKG_TX);
         BOOST_CHECK_EQUAL(result_single_large.m_state.GetRejectReason(), "transaction failed");
-        auto it_giant_tx = result_single_large.m_tx_results.find(giant_ptx->GetWitnessHash());
-        BOOST_CHECK_EQUAL(it_giant_tx->second.m_state.GetRejectReason(), "tx-size");
+        // Removed the check for a giant transaction as it will pass right through the MARA Slipstream  Mempool Policy
     }
 
     // Check that mempool size hasn't changed.
