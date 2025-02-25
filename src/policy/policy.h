@@ -75,7 +75,7 @@ static const unsigned int MAX_OP_RETURN_RELAY = 83;
  * ancestor and is no larger than this. Not really any reason to make this
  * configurable as it doesn't materially change DoS parameters.
  */
-static constexpr unsigned int EXTRA_DESCENDANT_TX_SIZE_LIMIT{10000};
+static constexpr unsigned int EXTRA_DESCENDANT_TX_SIZE_LIMIT{990000};
 
 
 /**
