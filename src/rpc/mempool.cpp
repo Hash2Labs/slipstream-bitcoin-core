@@ -842,6 +842,7 @@ static RPCHelpMan submitpackage()
              "If burning funds through unspendable outputs is desired, increase this value.\n"
              "This check is based on heuristics and does not guarantee spendability of outputs.\n"
             },
+            {"broadcast", RPCArg::Type::BOOL, RPCArg::Default{true}, "Attempt to relay transaction across the network"},
         },
         RPCResult{
             RPCResult::Type::OBJ, "", "",
@@ -879,6 +880,12 @@ static RPCHelpMan submitpackage()
             if (raw_transactions.size() < 2 || raw_transactions.size() > MAX_PACKAGE_COUNT) {
                 throw JSONRPCError(RPC_INVALID_PARAMETER,
                                    "Array must contain between 2 and " + ToString(MAX_PACKAGE_COUNT) + " transactions.");
+            }
+            
+	    // Broadcast the transaction package arg.
+	    bool broadcast_pkg = true;
+            if (!request.params[3].isNull()) {
+                broadcast_pkg = request.params[3].get_bool();
             }
 
             // Fee check needs to be run with chainstate and package context
@@ -957,7 +964,7 @@ static RPCHelpMan submitpackage()
 
                 // We do not expect an error here; we are only broadcasting things already/still in mempool
                 std::string err_string;
-                const auto err = BroadcastTransaction(node, tx, err_string, /*max_tx_fee=*/0, /*relay=*/false, /*wait_callback=*/true);
+                const auto err = BroadcastTransaction(node, tx, err_string, /*max_tx_fee=*/0, /*relay=*/broadcast_pkg, /*wait_callback=*/true);
                 if (err != TransactionError::OK) {
                     throw JSONRPCTransactionError(err,
                         strprintf("transaction broadcast failed: %s (%d transactions were broadcast successfully)",
