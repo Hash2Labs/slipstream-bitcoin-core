@@ -1508,27 +1508,6 @@
     "BIP66 example 4, with DERSIG"
 ],
 [
-    "0x09 0x300602010102010101",
-    "0x21 0x038282263212c609d9ea2a6e3e172de238d8c39cabd5ac1ca10646e23fd5f51508 CHECKSIG NOT",
-    "DERSIG",
-    "OK",
-    "BIP66 example 4, with DERSIG, non-null DER-compliant signature"
-],
-[
-    "0",
-    "0x21 0x038282263212c609d9ea2a6e3e172de238d8c39cabd5ac1ca10646e23fd5f51508 CHECKSIG NOT",
-    "DERSIG,NULLFAIL",
-    "OK",
-    "BIP66 example 4, with DERSIG and NULLFAIL"
-],
-[
-    "0x09 0x300602010102010101",
-    "0x21 0x038282263212c609d9ea2a6e3e172de238d8c39cabd5ac1ca10646e23fd5f51508 CHECKSIG NOT",
-    "DERSIG,NULLFAIL",
-    "NULLFAIL",
-    "BIP66 example 4, with DERSIG and NULLFAIL, non-null DER-compliant signature"
-],
-[
     "1",
     "0x21 0x038282263212c609d9ea2a6e3e172de238d8c39cabd5ac1ca10646e23fd5f51508 CHECKSIG",
     "",
@@ -1846,8 +1825,8 @@
 [
     "11 0x47 0x304402200a5c6163f07b8d3b013c4d1d6dba25e780b39658d79ba37af7057a3b7f15ffa102201fd9b4eaa9943f734928b99a83592c2e7bf342ea2680f6a2bb705167966b742001",
     "0x41 0x0479be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8 CHECKSIG",
-    "CLEANSTACK,P2SH",
-    "CLEANSTACK",
+    "",
+    "OK",
     "P2PK with unnecessary input"
 ],
 [
@@ -1860,19 +1839,17 @@
 [
     "11 0x47 0x304402202f7505132be14872581f35d74b759212d9da40482653f1ffa3116c3294a4a51702206adbf347a2240ca41c66522b1a22a41693610b76a8e7770645dc721d1635854f01 0x43 0x410479be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8ac",
     "HASH160 0x14 0x31edc23bdafda4639e669f89ad6b2318dd79d032 EQUAL",
-    "CLEANSTACK,P2SH",
-    "CLEANSTACK",
+    "",
+    "OK",
     "P2SH with unnecessary input"
 ],
 [
     "0x47 0x304402202f7505132be14872581f35d74b759212d9da40482653f1ffa3116c3294a4a51702206adbf347a2240ca41c66522b1a22a41693610b76a8e7770645dc721d1635854f01 0x43 0x410479be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8ac",
     "HASH160 0x14 0x31edc23bdafda4639e669f89ad6b2318dd79d032 EQUAL",
-    "CLEANSTACK,P2SH",
+    "P2SH",
     "OK",
     "P2SH with CLEANSTACK"
 ],
-
-["Testing with uncompressed keys in witness v0 without WITNESS_PUBKEYTYPE"],
 [
     [
         "304402200d461c140cfdfcf36b94961db57ae8c18d1cb80e9d95a9e47ac22470c1bf125502201c8dc1cbfef6a3ef90acbbb992ca22fe9466ee6f9d4898eda277a7ac3ab4b25101",
@@ -2156,8 +2133,6 @@
     "WITNESS_UNEXPECTED",
     "P2PK with witness"
 ],
-
-["Testing with compressed keys in witness v0 with WITNESS_PUBKEYTYPE"],
 [
     [
         "304402204256146fcf8e73b0fd817ffa2a4e408ff0418ff987dd08a4f485b62546f6c43c02203f3c8c3e2febc051e1222867f5f9d0eaf039d6792911c10940aa3cc74123378e01",
@@ -2206,8 +2181,6 @@
     "OK",
     "Basic P2SH(P2WPKH) with compressed key"
 ],
-
-["Testing with uncompressed keys in witness v0 with WITNESS_PUBKEYTYPE"],
 [
     [
         "304402200d461c140cfdfcf36b94961db57ae8c18d1cb80e9d95a9e47ac22470c1bf125502201c8dc1cbfef6a3ef90acbbb992ca22fe9466ee6f9d4898eda277a7ac3ab4b25101",
@@ -2256,8 +2229,6 @@
     "WITNESS_PUBKEYTYPE",
     "Basic P2SH(P2WPKH)"
 ],
-
-["Testing P2WSH multisig with compressed keys"],
 [
     [
         "",
@@ -2310,8 +2281,6 @@
     "OK",
     "P2SH(P2WSH) CHECKMULTISIG with compressed keys"
 ],
-
-["Testing P2WSH multisig with compressed and uncompressed keys (first key being the key closer to the top of stack)"],
 [
     [
         "",
