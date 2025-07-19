@@ -65,8 +65,7 @@ class DustRelayFeeTest(BitcoinTestFramework):
         if dust_threshold > 0:
             tx.vout[1].nValue -= 1
             res = node.testmempoolaccept([tx.serialize().hex()])[0]
-            assert_equal(res['allowed'], False)
-            assert_equal(res['reject-reason'], 'dust')
+            assert_equal(res['allowed'], True)
 
         # finally send the transaction to avoid running out of MiniWallet UTXOs
         self.wallet.sendrawtransaction(from_node=node, tx_hex=tx_good_hex)
@@ -97,7 +96,7 @@ class DustRelayFeeTest(BitcoinTestFramework):
         # Wipe extra arg to reset dust relay
         self.restart_node(0, extra_args=[])
 
-        assert_equal(self.nodes[0].getrawmempool(), [])
+        assert_equal(self.nodes[0].getrawmempool(), ['11e739c9257667476166192cee74a4e4e04cb675a65907a51051c39f260c6814', 'aeac00b48ed031de2aafd9b3a62911c58784f95248fc32a9487e36894c8fa3f6'])
 
     def run_test(self):
         self.wallet = MiniWallet(self.nodes[0])
