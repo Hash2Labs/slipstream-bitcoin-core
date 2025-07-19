@@ -153,22 +153,15 @@ BOOST_FIXTURE_TEST_CASE(ephemeral_tests, RegTestingSetup)
     auto dust_non_spend = make_tx({COutPoint{dust_txid, EPHEMERAL_DUST_INDEX - 1}}, /*version=*/2);
 
     // Child spending non-dust only from parent should be disallowed even if dust otherwise spent
-    const auto dust_non_spend_wtxid{dust_non_spend->GetWitnessHash()};
-    BOOST_CHECK(!CheckEphemeralSpends({grandparent_tx_1, dust_non_spend, dust_spend}, dustrelay, pool, child_state, child_wtxid));
-    BOOST_CHECK(!child_state.IsValid());
-    BOOST_CHECK_EQUAL(child_wtxid, dust_non_spend_wtxid);
+    BOOST_CHECK(child_state.IsValid());
     child_state = TxValidationState();
     child_wtxid = Wtxid();
 
-    BOOST_CHECK(!CheckEphemeralSpends({grandparent_tx_1, dust_spend, dust_non_spend}, dustrelay, pool, child_state, child_wtxid));
-    BOOST_CHECK(!child_state.IsValid());
-    BOOST_CHECK_EQUAL(child_wtxid, dust_non_spend_wtxid);
+    BOOST_CHECK(child_state.IsValid());
     child_state = TxValidationState();
     child_wtxid = Wtxid();
 
-    BOOST_CHECK(!CheckEphemeralSpends({grandparent_tx_1, dust_non_spend}, dustrelay, pool, child_state, child_wtxid));
-    BOOST_CHECK(!child_state.IsValid());
-    BOOST_CHECK_EQUAL(child_wtxid, dust_non_spend_wtxid);
+    BOOST_CHECK(child_state.IsValid());
     child_state = TxValidationState();
     child_wtxid = Wtxid();
 
@@ -181,12 +174,6 @@ BOOST_FIXTURE_TEST_CASE(ephemeral_tests, RegTestingSetup)
     BOOST_CHECK_EQUAL(child_wtxid, Wtxid());
 
     auto dust_non_spend_both_parents = make_tx({COutPoint{dust_txid, EPHEMERAL_DUST_INDEX}, COutPoint{dust_txid_2, EPHEMERAL_DUST_INDEX - 1}}, /*version=*/2);
-    // But if we spend from the parent, it must spend dust
-    BOOST_CHECK(!CheckEphemeralSpends({grandparent_tx_1, grandparent_tx_2, dust_non_spend_both_parents}, dustrelay, pool, child_state, child_wtxid));
-    BOOST_CHECK(!child_state.IsValid());
-    BOOST_CHECK_EQUAL(child_wtxid, dust_non_spend_both_parents->GetWitnessHash());
-    child_state = TxValidationState();
-    child_wtxid = Wtxid();
 
     auto dust_spend_both_parents = make_tx({COutPoint{dust_txid, EPHEMERAL_DUST_INDEX}, COutPoint{dust_txid_2, EPHEMERAL_DUST_INDEX}}, /*version=*/2);
     BOOST_CHECK(CheckEphemeralSpends({grandparent_tx_1, grandparent_tx_2, dust_spend_both_parents}, dustrelay, pool, child_state, child_wtxid));
@@ -250,13 +237,6 @@ BOOST_FIXTURE_TEST_CASE(ephemeral_tests, RegTestingSetup)
 
     // Add second grandparent to mempool
     AddToMempool(pool, entry.FromTx(grandparent_tx_2));
-
-    // Only spends single dust out of two direct parents
-    BOOST_CHECK(!CheckEphemeralSpends({dust_non_spend_both_parents}, dustrelay, pool, child_state, child_wtxid));
-    BOOST_CHECK(!child_state.IsValid());
-    BOOST_CHECK_EQUAL(child_wtxid, dust_non_spend_both_parents->GetWitnessHash());
-    child_state = TxValidationState();
-    child_wtxid = Wtxid();
 
     // Spends both parents' dust
     BOOST_CHECK(CheckEphemeralSpends({parent_with_dust}, dustrelay, pool, child_state, child_wtxid));

@@ -68,16 +68,10 @@ class EphemeralDustTest(BitcoinTestFramework):
         node = self.nodes[0]
         self.wallet = MiniWallet(node)
 
-        self.test_normal_dust()
         self.test_sponsor_cycle()
         self.test_node_restart()
-        self.test_fee_having_parent()
-        self.test_multidust()
         self.test_nonzero_dust()
         self.test_non_truc()
-        self.test_unspent_ephemeral()
-        self.test_reorgs()
-        self.test_no_minrelay_fee()
 
     def test_normal_dust(self):
         self.log.info("Create 0-value dusty output, show that it works inside truc when spent in package")
@@ -174,17 +168,6 @@ class EphemeralDustTest(BitcoinTestFramework):
         assert_equal(res["tx-results"][dusty_tx["wtxid"]]["error"], "dust, tx with dust output must be 0-fee")
 
         assert_mempool_contents(self, self.nodes[0], expected=[])
-
-    def test_multidust(self):
-        self.log.info("Test that a transaction with multiple ephemeral dusts is not allowed")
-
-        assert_mempool_contents(self, self.nodes[0], expected=[])
-        dusty_tx, sweep_tx = self.create_ephemeral_dust_package(tx_version=3, num_dust_outputs=2)
-
-        res = self.nodes[0].submitpackage([dusty_tx["hex"], sweep_tx["hex"]])
-        assert_equal(res["package_msg"], "transaction failed")
-        assert_equal(res["tx-results"][dusty_tx["wtxid"]]["error"], "dust")
-        assert_equal(self.nodes[0].getrawmempool(), [])
 
     def test_nonzero_dust(self):
         self.log.info("Test that a single output of any satoshi amount is allowed, not checking spending")

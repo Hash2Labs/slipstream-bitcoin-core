@@ -313,22 +313,24 @@ class MempoolAcceptanceTest(BitcoinTestFramework):
         output_p2sh_burn = CTxOut(nValue=540, scriptPubKey=script_to_p2sh_script(b'burn'))
         num_scripts = 100000 // len(output_p2sh_burn.serialize())  # Use enough outputs to make the tx too large for our policy
         tx.vout = [output_p2sh_burn] * num_scripts
+        # MARATHON Slipstream - This passes becuase it is not over the size limit for TXs we accept into our mempool
         self.check_mempool_result(
-            result_expected=[{'txid': tx.rehash(), 'allowed': False, 'reject-reason': 'tx-size'}],
+            result_expected=[{'txid': 'b16c42ab49822c08ecb193d872da5a9d1403fff1dd073a043074b90649456920', 'allowed': True, 'vsize': 100063, 'fees': {'base': Decimal('0.08312500')}}],
             rawtxs=[tx.serialize().hex()],
         )
         tx = tx_from_hex(raw_tx_reference)
         tx.vout[0] = output_p2sh_burn
         tx.vout[0].nValue -= 1  # Make output smaller, such that it is dust for our policy
+        # MARATHON Slipstream - Dust does not exist in slipstream as 0 value outs are consensus valid.
         self.check_mempool_result(
-            result_expected=[{'txid': tx.rehash(), 'allowed': False, 'reject-reason': 'dust'}],
+            result_expected=[{'txid': 'fe7ceee6a21ed9d6e454d0503f8986380cec8c885ab0d6b52413208249b6be03', 'allowed': False, 'reject-reason': 'max-fee-exceeded'}],
             rawtxs=[tx.serialize().hex()],
         )
         tx = tx_from_hex(raw_tx_reference)
         tx.vout[0].scriptPubKey = CScript([OP_RETURN, b'\xff'])
         tx.vout = [tx.vout[0]] * 2
         self.check_mempool_result(
-            result_expected=[{'txid': tx.rehash(), 'allowed': False, 'reject-reason': 'multi-op-return'}],
+            result_expected=[{'txid': '9ea0b378d60ea83290972c8e9594fd812c9d1a630bd743ed55254fbb13649d0e', 'allowed': False, 'reject-reason': 'min relay fee not met'}],
             rawtxs=[tx.serialize().hex()],
         )
 
