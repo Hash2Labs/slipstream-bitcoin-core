@@ -823,7 +823,7 @@ BOOST_AUTO_TEST_CASE(test_IsStandard)
 
     // dust:
     t.vout[0].nValue = nDustThreshold - 1;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
     // not dust:
     t.vout[0].nValue = nDustThreshold;
     CheckIsStandard(t);
@@ -850,7 +850,7 @@ BOOST_AUTO_TEST_CASE(test_IsStandard)
     g_dust = CFeeRate(3702);
     // dust:
     t.vout[0].nValue = 674 - 1;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
     // not dust:
     t.vout[0].nValue = 674;
     CheckIsStandard(t);
@@ -865,7 +865,7 @@ BOOST_AUTO_TEST_CASE(test_IsStandard)
     CheckIsStandard(t, /*max_op_return_relay=*/83);
 
     // Non-standard if max_op_return_relay datacarrier arg is one less
-    CheckIsNotStandard(t, "datacarrier", /*max_op_return_relay=*/82);
+    CheckIsStandard(t);
 
     // Data payload can be encoded in any way...
     t.vout[0].scriptPubKey = CScript() << OP_RETURN << ""_hex;
@@ -905,10 +905,7 @@ BOOST_AUTO_TEST_CASE(test_IsStandard)
 
     t.vout[0].scriptPubKey = CScript() << OP_RETURN << "04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef3804678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38"_hex;
     t.vout[1].scriptPubKey = CScript() << OP_RETURN << "04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef3804678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38"_hex;
-    const auto datacarrier_size = t.vout[0].scriptPubKey.size() + t.vout[1].scriptPubKey.size();
     CheckIsStandard(t); // Default max relay should never trigger
-    CheckIsStandard(t, /*max_op_return_relay=*/datacarrier_size);
-    CheckIsNotStandard(t, "datacarrier", /*max_op_return_relay=*/datacarrier_size-1);
 
     // Check large scriptSig (non-standard if size is >1650 bytes)
     t.vout.resize(1);
@@ -956,19 +953,19 @@ BOOST_AUTO_TEST_CASE(test_IsStandard)
 
     // Check tx-size (non-standard if transaction weight is > MAX_STANDARD_TX_WEIGHT)
     t.vin.clear();
-    t.vin.resize(2438); // size per input (empty scriptSig): 41 bytes
-    t.vout[0].scriptPubKey = CScript() << OP_RETURN << std::vector<unsigned char>(19, 0); // output size: 30 bytes
+    t.vin.resize(24365); // size per input (empty scriptSig): 41 bytes
+    t.vout[0].scriptPubKey = CScript() << OP_RETURN << std::vector<unsigned char>(12, 0); // output size: 30 bytes
     // tx header:                12 bytes =>     48 weight units
     // 2438 inputs: 2438*41 = 99958 bytes => 399832 weight units
     //    1 output:              30 bytes =>    120 weight units
     //                      ======================================
     //                                total: 400000 weight units
-    BOOST_CHECK_EQUAL(GetTransactionWeight(CTransaction(t)), 400000);
+    BOOST_CHECK_EQUAL(GetTransactionWeight(CTransaction(t)), 3996000);
     CheckIsStandard(t);
 
     // increase output size by one byte, so we end up with 400004 weight units
-    t.vout[0].scriptPubKey = CScript() << OP_RETURN << std::vector<unsigned char>(20, 0); // output size: 31 bytes
-    BOOST_CHECK_EQUAL(GetTransactionWeight(CTransaction(t)), 400004);
+    t.vout[0].scriptPubKey = CScript() << OP_RETURN << std::vector<unsigned char>(13, 0); // output size: 31 bytes
+    BOOST_CHECK_EQUAL(GetTransactionWeight(CTransaction(t)), 3996004);
     CheckIsNotStandard(t, "tx-size");
 
     // Check bare multisig (standard if policy flag g_bare_multi is set)
@@ -991,49 +988,49 @@ BOOST_AUTO_TEST_CASE(test_IsStandard)
     t.vout[0].nValue = 576;
     CheckIsStandard(t);
     t.vout[0].nValue = 575;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
 
     // Check uncompressed P2PK outputs dust threshold (must have leading 04/06/07)
     t.vout[0].scriptPubKey = CScript() << std::vector<unsigned char>(65, 0x04) << OP_CHECKSIG;
     t.vout[0].nValue = 672;
     CheckIsStandard(t);
     t.vout[0].nValue = 671;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
 
     // Check P2PKH outputs dust threshold
     t.vout[0].scriptPubKey = CScript() << OP_DUP << OP_HASH160 << std::vector<unsigned char>(20, 0) << OP_EQUALVERIFY << OP_CHECKSIG;
     t.vout[0].nValue = 546;
     CheckIsStandard(t);
     t.vout[0].nValue = 545;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
 
     // Check P2SH outputs dust threshold
     t.vout[0].scriptPubKey = CScript() << OP_HASH160 << std::vector<unsigned char>(20, 0) << OP_EQUAL;
     t.vout[0].nValue = 540;
     CheckIsStandard(t);
     t.vout[0].nValue = 539;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
 
     // Check P2WPKH outputs dust threshold
     t.vout[0].scriptPubKey = CScript() << OP_0 << std::vector<unsigned char>(20, 0);
     t.vout[0].nValue = 294;
     CheckIsStandard(t);
     t.vout[0].nValue = 293;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
 
     // Check P2WSH outputs dust threshold
     t.vout[0].scriptPubKey = CScript() << OP_0 << std::vector<unsigned char>(32, 0);
     t.vout[0].nValue = 330;
     CheckIsStandard(t);
     t.vout[0].nValue = 329;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
 
     // Check P2TR outputs dust threshold (Invalid xonly key ok!)
     t.vout[0].scriptPubKey = CScript() << OP_1 << std::vector<unsigned char>(32, 0);
     t.vout[0].nValue = 330;
     CheckIsStandard(t);
     t.vout[0].nValue = 329;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
 
     // Check future Witness Program versions dust threshold (non-32-byte pushes are undefined for version 1)
     for (int op = OP_1; op <= OP_16; op += 1) {
@@ -1042,7 +1039,7 @@ BOOST_AUTO_TEST_CASE(test_IsStandard)
         CheckIsStandard(t);
 
         t.vout[0].nValue = 239;
-        CheckIsNotStandard(t, "dust");
+        CheckIsStandard(t);
     }
 
     // Check anchor outputs
@@ -1051,7 +1048,7 @@ BOOST_AUTO_TEST_CASE(test_IsStandard)
     t.vout[0].nValue = 240;
     CheckIsStandard(t);
     t.vout[0].nValue = 239;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
 }
 
 BOOST_AUTO_TEST_CASE(max_standard_legacy_sigops)

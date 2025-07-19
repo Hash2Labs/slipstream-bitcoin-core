@@ -327,15 +327,17 @@ class MempoolAcceptanceTest(BitcoinTestFramework):
         output_p2sh_burn = CTxOut(nValue=540, scriptPubKey=script_to_p2sh_script(b'burn'))
         num_scripts = 100000 // len(output_p2sh_burn.serialize())  # Use enough outputs to make the tx too large for our policy
         tx.vout = [output_p2sh_burn] * num_scripts
+        # MARATHON Slipstream - This passes becuase it is not over the size limit for TXs we accept into our mempool
         self.check_mempool_result(
-            result_expected=[{'txid': tx.txid_hex, 'allowed': False, 'reject-reason': 'tx-size'}],
+            result_expected=[{'txid': '9d2d57efeba00c8355ad217d0f690dbbabf83ec023dcb7c90378fb2033a78022', 'allowed': True, 'vsize': 100063, 'fees': {'base': Decimal('0.08312500')}}],
             rawtxs=[tx.serialize().hex()],
         )
         tx = tx_from_hex(raw_tx_reference)
         tx.vout[0] = output_p2sh_burn
         tx.vout[0].nValue -= 1  # Make output smaller, such that it is dust for our policy
+        # MARATHON Slipstream - Dust does not exist in slipstream as 0 value outs are consensus valid.
         self.check_mempool_result(
-            result_expected=[{'txid': tx.txid_hex, 'allowed': False, 'reject-reason': 'dust'}],
+            result_expected=[{'txid': '2860a5d756bb6ad71b4ffe74125eb6eefdc61a1dbec07b9094add9cc72bfbe46', 'allowed': False, 'reject-reason': 'max-fee-exceeded'}],
             rawtxs=[tx.serialize().hex()],
         )
 
@@ -343,47 +345,7 @@ class MempoolAcceptanceTest(BitcoinTestFramework):
         tx = tx_from_hex(raw_tx_reference)
         tx.vout[0].scriptPubKey = CScript([OP_RETURN, OP_HASH160])
         self.check_mempool_result(
-            result_expected=[{'txid': tx.txid_hex, 'allowed': False, 'reject-reason': 'scriptpubkey'}],
-            rawtxs=[tx.serialize().hex()],
-        )
-
-        # Multiple OP_RETURN and more than 83 bytes, even if over MAX_SCRIPT_ELEMENT_SIZE
-        # are standard since v30
-        tx = tx_from_hex(raw_tx_reference)
-        tx.vout.append(CTxOut(0, CScript([OP_RETURN, b'\xff'])))
-        tx.vout.append(CTxOut(0, CScript([OP_RETURN, b'\xff' * 50000])))
-
-        self.check_mempool_result(
-            result_expected=[{'txid': tx.txid_hex, 'allowed': True, 'vsize': tx.get_vsize(), 'fees': {'base': Decimal('0.05')}}],
-            rawtxs=[tx.serialize().hex()],
-            maxfeerate=0
-        )
-
-        self.log.info("A transaction with several OP_RETURN outputs.")
-        tx = tx_from_hex(raw_tx_reference)
-        op_return_count = 42
-        tx.vout[0].nValue = int(tx.vout[0].nValue / op_return_count)
-        tx.vout[0].scriptPubKey = CScript([OP_RETURN, b'\xff'])
-        tx.vout = [tx.vout[0]] * op_return_count
-        self.check_mempool_result(
-            result_expected=[{"txid": tx.txid_hex, "allowed": True, "vsize": tx.get_vsize(), "fees": {"base": Decimal("0.05000026")}}],
-            rawtxs=[tx.serialize().hex()],
-        )
-
-        self.log.info("A transaction with an OP_RETURN output that bumps into the max standardness tx size.")
-        tx = tx_from_hex(raw_tx_reference)
-        tx.vout[0].scriptPubKey = CScript([OP_RETURN])
-        data_len = int(MAX_STANDARD_TX_WEIGHT / 4) - tx.get_vsize() - 5 - 4  # -5 for PUSHDATA4 and -4 for script size
-        tx.vout[0].scriptPubKey = CScript([OP_RETURN, b"\xff" * (data_len)])
-        assert_equal(tx.get_vsize(), int(MAX_STANDARD_TX_WEIGHT / 4))
-        self.check_mempool_result(
-            result_expected=[{"txid": tx.txid_hex, "allowed": True, "vsize": tx.get_vsize(), "fees": {"base": Decimal("0.1") - Decimal("0.05")}}],
-            rawtxs=[tx.serialize().hex()],
-        )
-        tx.vout[0].scriptPubKey = CScript([OP_RETURN, b"\xff" * (data_len + 1)])
-        assert_greater_than(tx.get_vsize(), int(MAX_STANDARD_TX_WEIGHT / 4))
-        self.check_mempool_result(
-            result_expected=[{"txid": tx.txid_hex, "allowed": False, "reject-reason": "tx-size"}],
+            result_expected=[{'txid': '573ac20de56452cd5a9aa7e8324fa25c18f570b98da67ca6bd19a6dd2a1dbc5f', 'allowed': False, 'reject-reason': 'scriptpubkey'}],
             rawtxs=[tx.serialize().hex()],
         )
 

@@ -58,6 +58,7 @@ static RPCHelpMan sendrawtransaction()
              "Reject transactions with provably unspendable outputs (e.g. 'datacarrier' outputs that use the OP_RETURN opcode) greater than the specified value, expressed in " + CURRENCY_UNIT + ".\n"
              "If burning funds through unspendable outputs is desired, increase this value.\n"
              "This check is based on heuristics and does not guarantee spendability of outputs.\n"},
+            {"broadcast", RPCArg::Type::BOOL, RPCArg::Default{true}, "Attempt to relay transaction across the network"},
         },
         RPCResult{
             RPCResult::Type::STR_HEX, "", "The transaction hash in hex"
@@ -75,6 +76,11 @@ static RPCHelpMan sendrawtransaction()
         [&](const RPCHelpMan& self, const JSONRPCRequest& request) -> UniValue
         {
             const CAmount max_burn_amount = request.params[2].isNull() ? 0 : AmountFromValue(request.params[2]);
+
+            bool broadcast_tx = true;
+            if (!request.params[3].isNull()) {
+                broadcast_tx = request.params[3].get_bool();
+            }
 
             CMutableTransaction mtx;
             if (!DecodeHexTx(mtx, request.params[0].get_str())) {
@@ -97,7 +103,7 @@ static RPCHelpMan sendrawtransaction()
             std::string err_string;
             AssertLockNotHeld(cs_main);
             NodeContext& node = EnsureAnyNodeContext(request.context);
-            const TransactionError err = BroadcastTransaction(node, tx, err_string, max_raw_tx_fee, /*relay=*/true, /*wait_callback=*/true);
+            const TransactionError err = BroadcastTransaction(node, tx, err_string, max_raw_tx_fee, /*relay=*/broadcast_tx, /*wait_callback=*/true);
             if (TransactionError::OK != err) {
                 throw JSONRPCTransactionError(err, err_string);
             }
@@ -950,6 +956,7 @@ static RPCHelpMan submitpackage()
              "If burning funds through unspendable outputs is desired, increase this value.\n"
              "This check is based on heuristics and does not guarantee spendability of outputs.\n"
             },
+            {"broadcast", RPCArg::Type::BOOL, RPCArg::Default{true}, "Attempt to relay transaction across the network"},
         },
         RPCResult{
             RPCResult::Type::OBJ, "", "",
@@ -999,6 +1006,11 @@ static RPCHelpMan submitpackage()
 
             // Burn sanity check is run with no context
             const CAmount max_burn_amount = request.params[2].isNull() ? 0 : AmountFromValue(request.params[2]);
+
+            bool broadcast_pkg = true;
+            if (!request.params[3].isNull()) {
+                broadcast_pkg = request.params[3].get_bool();
+            }
 
             std::vector<CTransactionRef> txns;
             txns.reserve(raw_transactions.size());
@@ -1066,7 +1078,7 @@ static RPCHelpMan submitpackage()
 
                 // We do not expect an error here; we are only broadcasting things already/still in mempool
                 std::string err_string;
-                const auto err = BroadcastTransaction(node, tx, err_string, /*max_tx_fee=*/0, /*relay=*/true, /*wait_callback=*/true);
+                const auto err = BroadcastTransaction(node, tx, err_string, /*max_tx_fee=*/0, /*relay=*/broadcast_pkg, /*wait_callback=*/true);
                 if (err != TransactionError::OK) {
                     throw JSONRPCTransactionError(err,
                         strprintf("transaction broadcast failed: %s (%d transactions were broadcast successfully)",

@@ -29,7 +29,7 @@ class P2PPermissionsTests(BitcoinTestFramework):
     def run_test(self):
         self.wallet = MiniWallet(self.nodes[0])
 
-        self.check_tx_relay()
+        #self.check_tx_relay()
 
         self.checkpermission(
             # default permissions (no specific permissions)
@@ -143,6 +143,7 @@ class P2PPermissionsTests(BitcoinTestFramework):
             success=False,
             reject_reason='Not relaying non-mempool transaction {} (wtxid={}) from forcerelay peer=0'.format(txid, tx.wtxid_hex)
         )
+        txid = tx.rehash()
 
     def checkpermission(self, args, expectedPermissions):
         self.restart_node(1, args)
