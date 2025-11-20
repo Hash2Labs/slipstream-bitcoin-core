@@ -911,12 +911,10 @@ BOOST_AUTO_TEST_CASE(test_IsStandard)
     t.vout.resize(1);
     t.vout[0].nValue = MAX_MONEY;
     t.vout[0].scriptPubKey = GetScriptForDestination(PKHash(key.GetPubKey()));
-    // OP_PUSHDATA2 with len (3 bytes) + data (1647 bytes) = 1650 bytes
-    t.vin[0].scriptSig = CScript() << std::vector<unsigned char>(1647, 0); // 1650
-    CheckIsStandard(t);
-
+    // OP_PUSHDATA2 with len (3 bytes) + data (1648 bytes) = 1651 bytes
+    // MARATHON Slipstream: We test to see that the previously nonstandard scriptSig size is standard
     t.vin[0].scriptSig = CScript() << std::vector<unsigned char>(1648, 0); // 1651
-    CheckIsNotStandard(t, "scriptsig-size");
+    CheckIsStandard(t);
 
     // Check scriptSig format (non-standard if there are any other ops than just PUSHs)
     t.vin[0].scriptSig = CScript()
