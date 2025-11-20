@@ -27,9 +27,9 @@ static constexpr unsigned int TRUC_DESCENDANT_LIMIT{2};
 static constexpr unsigned int TRUC_ANCESTOR_LIMIT{2};
 
 /** Maximum sigop-adjusted virtual size of all v3 transactions. */
-static constexpr int64_t TRUC_MAX_VSIZE{992000};
+static constexpr int64_t TRUC_MAX_VSIZE{10000};
 /** Maximum sigop-adjusted virtual size of a tx which spends from an unconfirmed TRUC transaction. */
-static constexpr int64_t TRUC_CHILD_MAX_VSIZE{992000};
+static constexpr int64_t TRUC_CHILD_MAX_VSIZE{1000};
 
 /** Must be called for every transaction, even if not TRUC. Not strictly necessary for transactions
  * accepted through AcceptMultipleTransactions.
