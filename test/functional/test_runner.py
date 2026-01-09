@@ -357,6 +357,7 @@ BASE_SCRIPTS = [
     'feature_settings.py',
     'rpc_getdescriptorinfo.py',
     'rpc_mempool_info.py',
+    'rpc_clearmempool.py',
     'rpc_help.py',
     'tool_rpcauth.py',
     'p2p_handshake.py',

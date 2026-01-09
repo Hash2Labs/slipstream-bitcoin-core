@@ -794,6 +794,38 @@ static RPCHelpMan importmempool()
     };
 }
 
+static RPCHelpMan clearmempool()
+{
+    return RPCHelpMan{
+        "clearmempool",
+        "Clears all transactions from the mempool.\n"
+        "Warning: This will remove all unconfirmed transactions from the mempool.\n",
+        {},
+        RPCResult{
+            RPCResult::Type::OBJ, "", "",
+            {
+                {RPCResult::Type::BOOL, "success", "True if the mempool was successfully cleared"},
+            }},
+        RPCExamples{
+            HelpExampleCli("clearmempool", "")
+            + HelpExampleRpc("clearmempool", "")
+        },
+        [&](const RPCHelpMan& self, const JSONRPCRequest& request) -> UniValue
+        {
+            CTxMemPool& mempool = EnsureAnyMemPool(request.context);
+
+            {
+                LOCK(mempool.cs);
+                mempool.TrimToSize(0);
+            }
+
+            UniValue ret(UniValue::VOBJ);
+            ret.pushKV("success", true);
+            return ret;
+        },
+    };
+}
+
 static RPCHelpMan savemempool()
 {
     return RPCHelpMan{
@@ -1154,6 +1186,7 @@ void RegisterMempoolRPCCommands(CRPCTable& t)
         {"blockchain", &getrawmempool},
         {"blockchain", &importmempool},
         {"blockchain", &savemempool},
+        {"blockchain", &clearmempool},
         {"hidden", &getorphantxs},
         {"rawtransactions", &submitpackage},
     };
