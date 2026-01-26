@@ -826,6 +826,72 @@ static RPCHelpMan clearmempool()
     };
 }
 
+static RPCHelpMan removemempoolentry()
+{
+    return RPCHelpMan{
+        "removemempoolentry",
+        "Removes a transaction and all of its descendants from the mempool atomically.\n"
+        "Warning: This will remove the specified transaction and any transactions that depend on it.\n",
+        {
+            {"txid", RPCArg::Type::STR_HEX, RPCArg::Optional::NO, "The transaction id of the transaction to remove"},
+        },
+        RPCResult{
+            RPCResult::Type::OBJ, "", "",
+            {
+                {RPCResult::Type::BOOL, "success", "True if the transaction was found and removed"},
+                {RPCResult::Type::NUM, "removed_count", "Number of transactions removed (including descendants)"},
+                {RPCResult::Type::ARR, "removed_txids", "List of removed transaction ids",
+                    {
+                        {RPCResult::Type::STR_HEX, "", "The transaction id"},
+                    }},
+            }},
+        RPCExamples{
+            HelpExampleCli("removemempoolentry", "\"mytxid\"")
+            + HelpExampleRpc("removemempoolentry", "\"mytxid\"")
+        },
+        [&](const RPCHelpMan& self, const JSONRPCRequest& request) -> UniValue
+        {
+            auto txid{Txid::FromUint256(ParseHashV(request.params[0], "txid"))};
+
+            CTxMemPool& mempool = EnsureAnyMemPool(request.context);
+
+            UniValue ret(UniValue::VOBJ);
+            UniValue removed_txids(UniValue::VARR);
+            size_t removed_count = 0;
+
+            {
+                LOCK(mempool.cs);
+
+                const auto entry{mempool.GetEntry(txid)};
+                if (entry == nullptr) {
+                    ret.pushKV("success", false);
+                    ret.pushKV("removed_count", 0);
+                    ret.pushKV("removed_txids", removed_txids);
+                    return ret;
+                }
+
+                // Calculate all descendants (including the transaction itself)
+                CTxMemPool::setEntries setDescendants;
+                mempool.CalculateDescendants(mempool.mapTx.find(txid), setDescendants);
+
+                // Collect txids before removal
+                for (const auto& it : setDescendants) {
+                    removed_txids.push_back(it->GetTx().GetHash().GetHex());
+                }
+                removed_count = setDescendants.size();
+
+                // Remove the transaction and all its descendants atomically
+                mempool.removeRecursive(entry->GetTx(), MemPoolRemovalReason::BLOCK);
+            }
+
+            ret.pushKV("success", true);
+            ret.pushKV("removed_count", (uint64_t)removed_count);
+            ret.pushKV("removed_txids", removed_txids);
+            return ret;
+        },
+    };
+}
+
 static RPCHelpMan savemempool()
 {
     return RPCHelpMan{
@@ -1187,6 +1253,7 @@ void RegisterMempoolRPCCommands(CRPCTable& t)
         {"blockchain", &importmempool},
         {"blockchain", &savemempool},
         {"blockchain", &clearmempool},
+        {"blockchain", &removemempoolentry},
         {"hidden", &getorphantxs},
         {"rawtransactions", &submitpackage},
     };

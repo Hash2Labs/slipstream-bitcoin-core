@@ -358,6 +358,7 @@ BASE_SCRIPTS = [
     'rpc_getdescriptorinfo.py',
     'rpc_mempool_info.py',
     'rpc_clearmempool.py',
+    'rpc_removemempoolentry.py',
     'rpc_help.py',
     'tool_rpcauth.py',
     'p2p_handshake.py',
