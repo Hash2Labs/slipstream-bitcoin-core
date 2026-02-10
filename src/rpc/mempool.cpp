@@ -1322,6 +1322,7 @@ static RPCHelpMan submitpackage()
              "If burning funds through unspendable outputs is desired, increase this value.\n"
              "This check is based on heuristics and does not guarantee spendability of outputs.\n"
             },
+            {"broadcast", RPCArg::Type::BOOL, RPCArg::Default{true}, "Attempt to relay transaction across the network"},
         },
         RPCResult{
             RPCResult::Type::OBJ, "", "",
@@ -1371,6 +1372,11 @@ static RPCHelpMan submitpackage()
 
             // Burn sanity check is run with no context
             const CAmount max_burn_amount = request.params[2].isNull() ? 0 : AmountFromValue(request.params[2]);
+
+            bool broadcast_pkg = true;
+            if (!request.params[3].isNull()) {
+                broadcast_pkg = request.params[3].get_bool();
+            }
 
             std::vector<CTransactionRef> txns;
             txns.reserve(raw_transactions.size());
@@ -1436,13 +1442,16 @@ static RPCHelpMan submitpackage()
                     continue;
                 }
 
+                const auto method = broadcast_pkg ? node::TxBroadcast::MEMPOOL_AND_BROADCAST_TO_ALL
+                                                  : node::TxBroadcast::MEMPOOL_NO_BROADCAST;
+
                 // We do not expect an error here; we are only broadcasting things already/still in mempool
                 std::string err_string;
                 const auto err = BroadcastTransaction(node,
                                                       tx,
                                                       err_string,
                                                       /*max_tx_fee=*/0,
-                                                      node::TxBroadcast::MEMPOOL_AND_BROADCAST_TO_ALL,
+                                                      method,
                                                       /*wait_callback=*/true);
                 if (err != TransactionError::OK) {
                     throw JSONRPCTransactionError(err,
