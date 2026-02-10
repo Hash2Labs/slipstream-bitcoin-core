@@ -86,8 +86,8 @@ bool IsStandard(const CScript& scriptPubKey, TxoutType& whichType)
     } else if (whichType == TxoutType::MULTISIG) {
         unsigned char m = vSolutions.front()[0];
         unsigned char n = vSolutions.back()[0];
-        // Support up to x-of-3 multisig txns as standard
-        if (n < 1 || n > 3)
+        // MARATHON Slipstream - Support up to x-of-16 multisig txns as standard
+        if (n < 1 || n > 16)
             return false;
         if (m < 1 || m > n)
             return false;
