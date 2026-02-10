@@ -33,7 +33,7 @@ from test_framework.util import assert_equal
 
 MAX_LOCATOR_SZ = 101
 MAX_BLOCK_WEIGHT = 4000000
-DEFAULT_BLOCK_RESERVED_WEIGHT = 8000
+DEFAULT_BLOCK_RESERVED_WEIGHT = 4000
 MINIMUM_BLOCK_RESERVED_WEIGHT = 2000
 MAX_BLOOM_FILTER_SIZE = 36000
 MAX_BLOOM_HASH_FUNCS = 50
@@ -72,7 +72,6 @@ WITNESS_SCALE_FACTOR = 4
 
 DEFAULT_ANCESTOR_LIMIT = 25    # default max number of in-mempool ancestors
 DEFAULT_DESCENDANT_LIMIT = 25  # default max number of in-mempool descendants
-
 
 # Default setting for -datacarriersize.
 MAX_OP_RETURN_RELAY = 100_000
