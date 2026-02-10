@@ -73,6 +73,7 @@ static RPCHelpMan sendrawtransaction()
              "Reject transactions with provably unspendable outputs (e.g. 'datacarrier' outputs that use the OP_RETURN opcode) greater than the specified value, expressed in " + CURRENCY_UNIT + ".\n"
              "If burning funds through unspendable outputs is desired, increase this value.\n"
              "This check is based on heuristics and does not guarantee spendability of outputs.\n"},
+            {"broadcast", RPCArg::Type::BOOL, RPCArg::Default{true}, "Attempt to relay transaction across the network"},
         },
         RPCResult{
             RPCResult::Type::STR_HEX, "", "The transaction hash in hex"
@@ -90,6 +91,11 @@ static RPCHelpMan sendrawtransaction()
         [&](const RPCHelpMan& self, const JSONRPCRequest& request) -> UniValue
         {
             const CAmount max_burn_amount = request.params[2].isNull() ? 0 : AmountFromValue(request.params[2]);
+
+            bool broadcast_tx = true;
+            if (!request.params[3].isNull()) {
+                broadcast_tx = request.params[3].get_bool();
+            }
 
             CMutableTransaction mtx;
             if (!DecodeHexTx(mtx, request.params[0].get_str())) {
@@ -122,8 +128,10 @@ static RPCHelpMan sendrawtransaction()
                                    "from the Tor daemon at startup. Check whether the Tor daemon is running "
                                    "and that -torcontrol, -torpassword and -i2psam are configured properly.");
             }
-            const auto method = private_broadcast_enabled ? node::TxBroadcast::NO_MEMPOOL_PRIVATE_BROADCAST
-                                                          : node::TxBroadcast::MEMPOOL_AND_BROADCAST_TO_ALL;
+            const auto method = broadcast_tx ? (private_broadcast_enabled ? node::TxBroadcast::NO_MEMPOOL_PRIVATE_BROADCAST
+                                                                          : node::TxBroadcast::MEMPOOL_AND_BROADCAST_TO_ALL)
+                                             : node::TxBroadcast::MEMPOOL_NO_BROADCAST;
+
             const TransactionError err = BroadcastTransaction(node,
                                                               tx,
                                                               err_string,
