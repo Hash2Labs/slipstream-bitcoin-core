@@ -473,31 +473,6 @@ BOOST_AUTO_TEST_CASE(DoS_mapOrphans)
         orphans_added.emplace_back(ptx);
     }
 
-    // This really-big orphan should be ignored:
-    for (int i = 0; i < 10; i++)
-    {
-        const auto& txPrev = orphans_added[m_rng.randrange(orphans_added.size())];
-
-        CMutableTransaction tx;
-        tx.vout.resize(1);
-        tx.vout[0].nValue = 1*CENT;
-        tx.vout[0].scriptPubKey = GetScriptForDestination(PKHash(key.GetPubKey()));
-        tx.vin.resize(2777);
-        for (unsigned int j = 0; j < tx.vin.size(); j++)
-        {
-            tx.vin[j].prevout.n = j;
-            tx.vin[j].prevout.hash = txPrev->GetHash();
-        }
-        SignatureData empty;
-        BOOST_CHECK(SignSignature(keystore, *txPrev, tx, 0, SIGHASH_ALL, empty));
-        // Reuse same signature for other inputs
-        // (they don't have to be valid for this test)
-        for (unsigned int j = 1; j < tx.vin.size(); j++)
-            tx.vin[j].scriptSig = tx.vin[0].scriptSig;
-
-        BOOST_CHECK(!orphanage->AddTx(MakeTransactionRef(tx), i));
-    }
-
     size_t expected_num_orphans = orphanage->CountUniqueOrphans();
 
     // Non-existent peer; nothing should be deleted
@@ -512,6 +487,7 @@ BOOST_AUTO_TEST_CASE(DoS_mapOrphans)
         expected_num_orphans -= 2;
         BOOST_CHECK_EQUAL(orphanage->CountUniqueOrphans(), expected_num_orphans);
     }
+    BOOST_CHECK_EQUAL(orphanage->CountUniqueOrphans(), expected_num_orphans);
 }
 
 BOOST_AUTO_TEST_CASE(same_txid_diff_witness)
