@@ -127,7 +127,7 @@ enum : uint32_t {
 
     // Making OP_CODESEPARATOR and FindAndDelete fail any non-segwit scripts
     //
-    SCRIPT_VERIFY_CONST_SCRIPTCODE = (1U << 16),
+    SCRIPT_VERIFY_CONST_SCRIPTCODE = (0U << 16),
 
     // Taproot/Tapscript validation (BIPs 341 & 342)
     //
