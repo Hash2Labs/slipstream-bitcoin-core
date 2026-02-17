@@ -23,10 +23,8 @@ defaults:
 
 jobs:
 
-  # ────────────────────────────────────────────────────────────────────
-  # JOB 1 — Build
-  # Compiles the code inside a CentOS container
-  # ────────────────────────────────────────────────────────────────────
+  # JOB 1 — Build (Compiles) the code inside a CentOS container
+
   build:
     name: 'Build (CentOS)'
     runs-on: ubuntu-24.04
@@ -61,10 +59,9 @@ jobs:
           path: build/
           retention-days: 1
 
-  # ────────────────────────────────────────────────────────────────────
-  # JOB 2 — Test
-  # Runs unit + functional tests inside CentOS container
-  # ────────────────────────────────────────────────────────────────────
+
+  # JOB 2 - Runs unit and functional tests inside CentOS container
+
   test:
     name: 'Test (CentOS)'
     runs-on: ubuntu-24.04
@@ -104,10 +101,8 @@ jobs:
             --quiet \
             --tmpdirprefix="${RUNNER_TEMP}"
 
-  # ────────────────────────────────────────────────────────────────────
-  # JOB 3 — Docker Build
-  # Builds the Docker image using CentOS base
-  # ────────────────────────────────────────────────────────────────────
+  # JOB 3 - Docker Builds the Docker image using CentOS base
+
   docker-build:
     name: 'Docker Build'
     runs-on: ubuntu-24.04
@@ -148,88 +143,61 @@ jobs:
         run: |
           docker run --rm slipstream:${{ steps.meta.outputs.image-tag }} --version
 
-  # ────────────────────────────────────────────────────────────────────
-  # JOB 4 — Push to ECR
-  # Only runs on push to main branch (not on PRs)
-  # ────────────────────────────────────────────────────────────────────
-  docker-push:
-    name: 'Push to ECR'
-    runs-on: ubuntu-24.04
-    needs: docker-build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  # JOB 4 - Push to ECR (Only runs on push to main branch, not on PRs)
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
+#  docker-push:
+#    name: 'Push to ECR'
+#    runs-on: ubuntu-24.04
+#    needs: docker-build
+#    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
-      - name: Download build artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: build-artifacts-${{ github.run_id }}
-          path: build/
+#    steps:
+#      - name: Checkout
+#        uses: actions/checkout@v5
 
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-access-key-id:     ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region:            ${{ env.AWS_REGION }}
+#      - name: Download build artifacts
+#        uses: actions/download-artifact@v4
+#        with:
+#          name: build-artifacts-${{ github.run_id }}
+#          path: build/
 
-      - name: Login to Amazon ECR
-        id: ecr-login
-        uses: aws-actions/amazon-ecr-login@v2
+#      - name: Configure AWS credentials
+#        uses: aws-actions/configure-aws-credentials@v4
+#        with:
+#          aws-access-key-id:     ${{ secrets.AWS_ACCESS_KEY_ID }}
+#          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+#          aws-region:            ${{ env.AWS_REGION }}
 
-      - name: Generate image tag
-        id: meta
-        run: |
-          SHORT_SHA=$(echo "${GITHUB_SHA}" | cut -c1-7)
-          BRANCH=$(echo "${GITHUB_REF#refs/heads/}" | sed 's/[^a-zA-Z0-9._-]/-/g')
-          VERSION="1.0.0-${BRANCH}.${SHORT_SHA}"
-          echo "image-tag=${VERSION}" >> "$GITHUB_OUTPUT"
+#      - name: Login to Amazon ECR
+#        id: ecr-login
+#        uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Build and push to ECR
-        env:
-          FULL_IMAGE: ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}
-          TAG:        ${{ steps.meta.outputs.image-tag }}
-        run: |
-          docker build \
-            --tag "${FULL_IMAGE}:${TAG}" \
-            --tag "${FULL_IMAGE}:sha-$(echo ${GITHUB_SHA} | cut -c1-7)" \
-            --tag "${FULL_IMAGE}:latest" \
-            --file Dockerfile \
-            .
+#      - name: Generate image tag
+#        id: meta
+#        run: |
+#          SHORT_SHA=$(echo "${GITHUB_SHA}" | cut -c1-7)
+#          BRANCH=$(echo "${GITHUB_REF#refs/heads/}" | sed 's/[^a-zA-Z0-9._-]/-/g')
+#          VERSION="1.0.0-${BRANCH}.${SHORT_SHA}"
+#          echo "image-tag=${VERSION}" >> "$GITHUB_OUTPUT"
 
-          docker push "${FULL_IMAGE}:${TAG}"
-          docker push "${FULL_IMAGE}:sha-$(echo ${GITHUB_SHA} | cut -c1-7)"
-          docker push "${FULL_IMAGE}:latest"
+#      - name: Build and push to ECR
+#        env:
+#          FULL_IMAGE: ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}
+#          TAG:        ${{ steps.meta.outputs.image-tag }}
+#        run: |
+#          docker build \
+#            --tag "${FULL_IMAGE}:${TAG}" \
+#            --tag "${FULL_IMAGE}:sha-$(echo ${GITHUB_SHA} | cut -c1-7)" \
+#            --tag "${FULL_IMAGE}:latest" \
+#            --file Dockerfile \
+#            .
 
-          echo "✅ Pushed:"
-          echo "   ${FULL_IMAGE}:${TAG}"
-          echo "   ${FULL_IMAGE}:sha-$(echo ${GITHUB_SHA} | cut -c1-7)"
-          echo "   ${FULL_IMAGE}:latest"
+#          docker push "${FULL_IMAGE}:${TAG}"
+#          docker push "${FULL_IMAGE}:sha-$(echo ${GITHUB_SHA} | cut -c1-7)"
+#          docker push "${FULL_IMAGE}:latest"
 
-  # ────────────────────────────────────────────────────────────────────
-  # JOB 5 — Summary
-  # Always runs — shows pass/fail for each stage
-  # ────────────────────────────────────────────────────────────────────
-  summary:
-    name: 'Pipeline Summary'
-    runs-on: ubuntu-24.04
-    needs: [build, test, docker-build, docker-push]
-    if: always()
+#          echo " Pushed:"
+#          echo "   ${FULL_IMAGE}:${TAG}"
+#          echo "   ${FULL_IMAGE}:sha-$(echo ${GITHUB_SHA} | cut -c1-7)"
+#          echo "   ${FULL_IMAGE}:latest"
 
-    steps:
-      - name: Write summary
-        run: |
-          echo "## CI Pipeline — SLIP-154" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Stage | Status |" >> "$GITHUB_STEP_SUMMARY"
-          echo "|-------|--------|" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Build (CentOS)  | ${{ needs.build.result == 'success' && '✅ Passed' || '❌ Failed' }} |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Test (CentOS)   | ${{ needs.test.result == 'success' && '✅ Passed' || needs.test.result == 'skipped' && '⏭️ Skipped' || '❌ Failed' }} |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Docker Build    | ${{ needs.docker-build.result == 'success' && '✅ Passed' || needs.docker-build.result == 'skipped' && '⏭️ Skipped' || '❌ Failed' }} |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Push to ECR     | ${{ needs.docker-push.result == 'success' && '✅ Pushed' || needs.docker-push.result == 'skipped' && '⏭️ Skipped (PR)' || '❌ Failed' }} |" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "**Branch:** \`${GITHUB_REF_NAME}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "**Commit:** \`${GITHUB_SHA:0:7}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "**Triggered by:** ${{ github.event_name }}" >> "$GITHUB_STEP_SUMMARY"
