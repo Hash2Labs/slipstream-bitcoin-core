@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-24.04
 
     container:
-      image: centos:stream9
+      image: quay.io/centos/centos:stream9
 
     steps:
       - name: Checkout
@@ -68,7 +68,7 @@ jobs:
     needs: build
 
     container:
-      image: centos:stream9
+      image: quay.io/centos/centos:stream9
 
     steps:
       - name: Checkout
@@ -101,7 +101,7 @@ jobs:
             --quiet \
             --tmpdirprefix="${RUNNER_TEMP}"
 
-  # JOB 3 - Docker Builds the Docker image using CentOS base
+  # JOB 3 - Docker Builds the Docker image
 
   docker-build:
     name: 'Docker Build'
