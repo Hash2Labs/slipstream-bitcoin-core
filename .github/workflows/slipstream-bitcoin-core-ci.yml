@@ -109,9 +109,9 @@ jobs:
           name: build-artifacts-${{ github.run_id }}
           path: build/
 
-      - name: Fix executable permissions   # ADD THIS STEP
+      - name: Fix executable permissions
         run: |
-          chmod -R +x build/bin/
+          chmod -R +x build/
 
       - name: Run unit tests
         run: |
