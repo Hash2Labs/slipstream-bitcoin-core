@@ -17,9 +17,6 @@ defaults:
     shell: bash
 
 jobs:
-
-  # JOB 1 — Build (Compiles) the code inside a CentOS container
-
   build:
     name: 'Build (CentOS Stream 9)'
     runs-on: ubuntu-24.04
@@ -28,18 +25,14 @@ jobs:
       image: quay.io/centos/centos:stream9
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
 
       - name: Install build dependencies
         run: |
           set -eux
-
           dnf install -y epel-release
           dnf install -y dnf-plugins-core
           dnf config-manager --set-enabled crb
-
-          # Install core build tools and libraries
           dnf install -y \
             gcc gcc-c++ make cmake ninja-build git \
             openssl-devel libevent-devel boost-devel \
@@ -48,29 +41,18 @@ jobs:
             python3 python3-pip python3-devel \
             pkg-config
 
-          # Verify versions
-          gcc --version
-          cmake --version
-          python3 --version
-          capnp --version
-
       - name: Configure
-        run: |
-          cmake -B build -G Ninja
+        run: cmake -B build -G Ninja
 
       - name: Compile
-        run: |
-          cmake --build build -j$(nproc)
+        run: cmake --build build -j$(nproc)
 
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: build-artifacts-${{ github.run_id }}
           path: build/
-          retention-days: 1
+          retention-days: 7
 
-
-  # JOB 2 — Runs unit and functional tests inside CentOS container
 
   test:
     name: 'Test (CentOS Stream 9)'
@@ -81,17 +63,14 @@ jobs:
       image: quay.io/centos/centos:stream9
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
 
       - name: Install test dependencies
         run: |
           set -eux
-
           dnf install -y epel-release
           dnf install -y dnf-plugins-core
           dnf config-manager --set-enabled crb
-
           dnf install -y \
             gcc gcc-c++ make cmake ninja-build \
             openssl-devel libevent-devel boost-devel \
@@ -100,19 +79,96 @@ jobs:
             python3 python3-pip python3-devel \
             pkg-config
 
-          python3 --version
-          capnp --version
-
-      - name: Download build artifacts
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: build-artifacts-${{ github.run_id }}
           path: build/
 
-      - name: Fix executable permissions
-        run: |
-          chmod -R +x build/
+      - run: chmod -R +x build/
+      - run: ctest --test-dir build --output-on-failure -j$(nproc)
 
-      - name: Run unit tests
+
+  docker-build:
+    name: 'Docker Build'
+    runs-on: ubuntu-24.04
+    needs: test
+
+    outputs:
+      image-tag: ${{ steps.meta.outputs.image-tag }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: webfactory/ssh-agent@v0.8.0
+        with:
+          ssh-private-key: ${{ secrets.DEPLOY_PRIVATE_KEY }}
+
+      - run: ssh-keyscan github.com >> ~/.ssh/known_hosts
+
+      - name: Generate image tag
+        id: meta
         run: |
-          ctest --test-dir build --output-on-failure -j$(nproc)
+          SHORT_SHA=$(echo "${GITHUB_SHA}" | cut -c1-7)
+          BRANCH=$(echo "${GITHUB_REF#refs/heads/}" | sed 's/[^a-zA-Z0-9._-]/-/g')
+          VERSION="1.0.0-${BRANCH}.${SHORT_SHA}"
+          echo "image-tag=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Build Docker image
+        env:
+          DOCKER_BUILDKIT: 1
+        run: |
+          docker build \
+            --ssh default \
+            --tag slipstream:${{ steps.meta.outputs.image-tag }} \
+            --file Dockerfile \
+            .
+
+      - name: Save image
+        run: docker save slipstream:${{ steps.meta.outputs.image-tag }} -o image.tar
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docker-image-${{ steps.meta.outputs.image-tag }}
+          path: image.tar
+
+      - name: Smoke test
+        run: docker run --rm slipstream:${{ steps.meta.outputs.image-tag }} bitcoind --version
+
+
+  docker-push:
+    name: 'Push to ECR'
+    runs-on: ubuntu-24.04
+    needs: docker-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: docker-image
+
+      - name: Load Docker image
+        run: docker load -i image.tar
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Tag and Push
+        env:
+          FULL_IMAGE: ${{ vars.ECR_REGISTRY }}/${{ vars.ECR_REPOSITORY }}
+        run: |
+          SHORT_SHA=$(echo "${GITHUB_SHA}" | cut -c1-7)
+          IMAGE_ID=$(docker images --format "{{.Repository}}:{{.Tag}}" | grep slipstream)
+          docker tag $IMAGE_ID "${FULL_IMAGE}:${SHORT_SHA}"
+          docker push "${FULL_IMAGE}:${SHORT_SHA}"
+          docker tag $IMAGE_ID "${FULL_IMAGE}:latest"
+          docker push "${FULL_IMAGE}:latest"
