@@ -67,6 +67,7 @@ from test_framework.script import (
     OP_EQUALVERIFY,
     OP_IF,
     OP_NOP,
+    OP_NOP10,
     OP_NOT,
     OP_NOTIF,
     OP_PUSHDATA1,
@@ -1234,7 +1235,9 @@ def spenders_taproot_active():
         for p2sh in [False, True]:
             for witv0 in [False, True]:
                 for hashtype in VALID_SIGHASHES_ECDSA + [random.randrange(0x04, 0x80), random.randrange(0x84, 0x100)]:
-                    standard = (hashtype in VALID_SIGHASHES_ECDSA) and (compressed or not witv0)
+                    # MARATHON Slipstream: all hash types are standard in pre-taproot script
+                    standard = compressed or not witv0
+
                     add_spender(spenders, "legacy/pk-wrongkey", hashtype=hashtype, p2sh=p2sh, witv0=witv0, standard=standard, script=key_to_p2pk_script(pubkey1), **SINGLE_SIG, key=eckey1, failure={"key": eckey2}, sigops_weight=4-3*witv0, **ERR_EVAL_FALSE)
                     add_spender(spenders, "legacy/pkh-sighashflip", hashtype=hashtype, p2sh=p2sh, witv0=witv0, standard=standard, pkh=pubkey1, key=eckey1, **SIGHASH_BITFLIP, sigops_weight=4-3*witv0, **ERR_EVAL_FALSE)
 
@@ -1242,7 +1245,8 @@ def spenders_taproot_active():
     for p2sh in [False, True]:
         for witv0 in [False, True]:
             for hashtype in VALID_SIGHASHES_ECDSA + [random.randrange(0x04, 0x80), random.randrange(0x84, 0x100)]:
-                standard = hashtype in VALID_SIGHASHES_ECDSA and (p2sh or witv0)
+                # MARATHON Slipstream: all hash types are standard in pre-taproot script
+                standard = p2sh or witv0
                 add_spender(spenders, "compat/nocsa", hashtype=hashtype, p2sh=p2sh, witv0=witv0, standard=standard, script=CScript([OP_IF, OP_11, pubkey1, OP_CHECKSIGADD, OP_12, OP_EQUAL, OP_ELSE, pubkey1, OP_CHECKSIG, OP_ENDIF]), key=eckey1, sigops_weight=4-3*witv0, inputs=[getter("sign"), b''], failure={"inputs": [getter("sign"), b'\x01']}, **ERR_BAD_OPCODE)
 
     # == sighash caching tests ==
@@ -1260,7 +1264,9 @@ def spenders_taproot_active():
                     random.shuffle(ops)
                     if ops[-1] != -1:
                         break
-                script = [pubkey1]
+                # MARATHON Slipstream: the OP_NOP10 forces non-standardness,
+                # needed because the non-std sighash no longer does
+                script = [OP_NOP10, pubkey1]
                 inputs = []
                 codeseps = -1
                 for pos, op in enumerate(ops):
