@@ -193,7 +193,8 @@ bool static IsDefinedHashtypeSignature(const valtype &vchSig) {
     }
     unsigned char nHashType = vchSig[vchSig.size() - 1] & (~(SIGHASH_ANYONECANPAY));
     if (nHashType < SIGHASH_ALL || nHashType > SIGHASH_SINGLE)
-        return false;
+        // MARATHON Slipstream: non-standard signature hash types are allowed
+        return true;
 
     return true;
 }
