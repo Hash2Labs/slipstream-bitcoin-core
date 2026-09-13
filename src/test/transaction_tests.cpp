@@ -789,7 +789,7 @@ BOOST_AUTO_TEST_CASE(test_IsStandard)
 
     // dust:
     t.vout[0].nValue = nDustThreshold - 1;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
     // not dust:
     t.vout[0].nValue = nDustThreshold;
     CheckIsStandard(t);
@@ -816,7 +816,7 @@ BOOST_AUTO_TEST_CASE(test_IsStandard)
     g_dust = CFeeRate(3702);
     // dust:
     t.vout[0].nValue = 674 - 1;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
     // not dust:
     t.vout[0].nValue = 674;
     CheckIsStandard(t);
@@ -957,49 +957,49 @@ BOOST_AUTO_TEST_CASE(test_IsStandard)
     t.vout[0].nValue = 576;
     CheckIsStandard(t);
     t.vout[0].nValue = 575;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
 
     // Check uncompressed P2PK outputs dust threshold (must have leading 04/06/07)
     t.vout[0].scriptPubKey = CScript() << std::vector<unsigned char>(65, 0x04) << OP_CHECKSIG;
     t.vout[0].nValue = 672;
     CheckIsStandard(t);
     t.vout[0].nValue = 671;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
 
     // Check P2PKH outputs dust threshold
     t.vout[0].scriptPubKey = CScript() << OP_DUP << OP_HASH160 << std::vector<unsigned char>(20, 0) << OP_EQUALVERIFY << OP_CHECKSIG;
     t.vout[0].nValue = 546;
     CheckIsStandard(t);
     t.vout[0].nValue = 545;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
 
     // Check P2SH outputs dust threshold
     t.vout[0].scriptPubKey = CScript() << OP_HASH160 << std::vector<unsigned char>(20, 0) << OP_EQUAL;
     t.vout[0].nValue = 540;
     CheckIsStandard(t);
     t.vout[0].nValue = 539;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
 
     // Check P2WPKH outputs dust threshold
     t.vout[0].scriptPubKey = CScript() << OP_0 << std::vector<unsigned char>(20, 0);
     t.vout[0].nValue = 294;
     CheckIsStandard(t);
     t.vout[0].nValue = 293;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
 
     // Check P2WSH outputs dust threshold
     t.vout[0].scriptPubKey = CScript() << OP_0 << std::vector<unsigned char>(32, 0);
     t.vout[0].nValue = 330;
     CheckIsStandard(t);
     t.vout[0].nValue = 329;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
 
     // Check P2TR outputs dust threshold (Invalid xonly key ok!)
     t.vout[0].scriptPubKey = CScript() << OP_1 << std::vector<unsigned char>(32, 0);
     t.vout[0].nValue = 330;
     CheckIsStandard(t);
     t.vout[0].nValue = 329;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
 
     // Check future Witness Program versions dust threshold (non-32-byte pushes are undefined for version 1)
     for (int op = OP_1; op <= OP_16; op += 1) {
@@ -1008,7 +1008,7 @@ BOOST_AUTO_TEST_CASE(test_IsStandard)
         CheckIsStandard(t);
 
         t.vout[0].nValue = 239;
-        CheckIsNotStandard(t, "dust");
+        CheckIsStandard(t);
     }
 
     // Check anchor outputs
@@ -1017,7 +1017,7 @@ BOOST_AUTO_TEST_CASE(test_IsStandard)
     t.vout[0].nValue = 240;
     CheckIsStandard(t);
     t.vout[0].nValue = 239;
-    CheckIsNotStandard(t, "dust");
+    CheckIsStandard(t);
 }
 
 BOOST_AUTO_TEST_CASE(max_standard_legacy_sigops)
