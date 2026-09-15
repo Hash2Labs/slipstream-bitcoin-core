@@ -140,7 +140,7 @@ class EphemeralDustTest(BitcoinTestFramework):
         assert_mempool_contents(self, self.nodes[0], expected=[])
 
     def test_fee_having_parent(self):
-        self.log.info("Test that a transaction with ephemeral dust may not have non-0 base fee")
+        self.log.info("Test that a transaction with ephemeral dust may have a non-0 base fee")
 
         assert_equal(self.nodes[0].getrawmempool(), [])
 
@@ -150,16 +150,15 @@ class EphemeralDustTest(BitcoinTestFramework):
         assert_greater_than(dusty_tx["tx"].vout[0].nValue, 330) # main output is not dust
         assert_equal(dusty_tx["tx"].vout[1].nValue, 0) # added one is dust
 
-        # MARA: dust is allowed
+        # MARA: dust is allowed, so the upstream "must be 0-fee" rule does not apply
         res = self.nodes[0].submitpackage([dusty_tx["hex"], sweep_tx["hex"]])
         assert_equal(res["package_msg"], "success")
 
     def test_multidust(self):
-        self.log.info("Test that a transaction with multiple ephemeral dusts is not allowed")
+        self.log.info("Test that a transaction with multiple ephemeral dusts is allowed")
 
-        # MARA: dust is allowed
-
-        # assert_mempool_contents(self, self.nodes[0], expected=[])
+        # MARA: dust is allowed, so the upstream single-dust-output limit
+        # (MAX_DUST_OUTPUTS_PER_TX) no longer rejects this package
         dusty_tx, sweep_tx = self.create_ephemeral_dust_package(tx_version=3, num_dust_outputs=2)
 
         res = self.nodes[0].submitpackage([dusty_tx["hex"], sweep_tx["hex"]])

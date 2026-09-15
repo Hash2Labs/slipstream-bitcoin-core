@@ -152,7 +152,9 @@ BOOST_FIXTURE_TEST_CASE(ephemeral_tests, RegTestingSetup)
 
     auto dust_non_spend = make_tx({COutPoint{dust_txid, EPHEMERAL_DUST_INDEX - 1}}, /*version=*/2);
 
-    // Child spending non-dust only from parent should be disallowed even if dust otherwise spent
+    // MARA: dust is allowed, so GetDust()/IsDust() never report ephemeral dust
+    // and a child spending only non-dust from its parent is accepted. Upstream
+    // rejects all three of these.
     BOOST_CHECK(CheckEphemeralSpends({grandparent_tx_1, dust_non_spend, dust_spend}, dustrelay, pool, child_state, child_wtxid));
     BOOST_CHECK(child_state.IsValid());
     BOOST_CHECK_EQUAL(child_wtxid, Wtxid());
@@ -180,7 +182,8 @@ BOOST_FIXTURE_TEST_CASE(ephemeral_tests, RegTestingSetup)
     BOOST_CHECK_EQUAL(child_wtxid, Wtxid());
 
     auto dust_non_spend_both_parents = make_tx({COutPoint{dust_txid, EPHEMERAL_DUST_INDEX}, COutPoint{dust_txid_2, EPHEMERAL_DUST_INDEX - 1}}, /*version=*/2);
-    // But if we spend from the parent, it must spend dust
+    // MARA: upstream requires a child spending from a parent to also spend its
+    // dust; with dust allowed there is no such requirement
     BOOST_CHECK(CheckEphemeralSpends({grandparent_tx_1, grandparent_tx_2, dust_non_spend_both_parents}, dustrelay, pool, child_state, child_wtxid));
     BOOST_CHECK(child_state.IsValid());
     BOOST_CHECK_EQUAL(child_wtxid, Wtxid());
