@@ -15,13 +15,9 @@ from test_framework.util import (
     assert_equal,
     assert_greater_than,
     assert_raises_rpc_error,
-    assert_not_equal,
 )
 from test_framework.wallet import (
     MiniWallet,
-)
-from test_framework.blocktools import (
-    create_empty_fork
 )
 
 class EphemeralDustTest(BitcoinTestFramework):

@@ -149,10 +149,6 @@ class SendallTest(BitcoinTestFramework):
         self.log.info("Test sending more than balance")
         pre_sendall_balance = self.add_utxos([7, 14])
 
-        expected_tx = self.wallet.sendall(recipients=[{self.recipient: 5}, self.remainder_target], add_to_wallet=False)
-        tx = self.wallet.decoderawtransaction(expected_tx['hex'])
-        fee = 21 - sum([o["value"] for o in tx["vout"]])
-
         assert_raises_rpc_error(-6, "Assigned more value to outputs than available funds.", self.wallet.sendall,
                 [{self.recipient: pre_sendall_balance + 1}, self.remainder_target])
         assert_raises_rpc_error(-6, "Insufficient funds for fees after creating specified outputs.", self.wallet.sendall,
