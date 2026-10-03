@@ -279,9 +279,10 @@ class MempoolLimitTest(BitcoinTestFramework):
         for wtxid in [tx_parent_just_below["wtxid"], tx_child_just_above["wtxid"]]:
             assert_equal(res["tx-results"][wtxid]["error"], "mempool full")
 
-        self.log.info('Test passing a value below the minimum (5 MB) to -maxmempool throws an error')
-        self.stop_node(0)
-        self.nodes[0].assert_start_raises_init_error(["-maxmempool=4"], "Error: -maxmempool must be at least 5 MB")
+        # MARA: we have disabled this check
+        # self.log.info('Test passing a value below the minimum (5 MB) to -maxmempool throws an error')
+        # self.stop_node(0)
+        # self.nodes[0].assert_start_raises_init_error(["-maxmempool=4"], "Error: -maxmempool must be at least 5 MB")
 
         self.test_mid_package_eviction_success()
         self.test_mid_package_replacement()

@@ -145,7 +145,9 @@ class BytesPerSigOpTest(BitcoinTestFramework):
         self.log.info("Test a overly-large sigops-vbyte hits package limits")
         # Make a 2-transaction package which fails vbyte checks even though
         # separately they would work.
-        self.restart_node(0, extra_args=["-bytespersigop=5000","-permitbaremultisig=1"])
+        # MARA: our default cluster size limit is much larger than Core's, so
+        # pin it to Core's 101kvB to hit the cluster size limit
+        self.restart_node(0, extra_args=["-bytespersigop=5000","-limitclustersize=101"])
 
         def create_bare_multisig_tx(utxo_to_spend=None):
             _, pubkey = generate_keypair()
