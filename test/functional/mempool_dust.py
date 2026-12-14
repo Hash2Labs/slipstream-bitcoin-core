@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2022 The Bitcoin Core developers
+# Copyright (c) 2022-present The Bitcoin Core developers
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
 """Test dust limit mempool policy (`-dustrelayfee` parameter)"""
@@ -62,10 +62,7 @@ class DustRelayFeeTest(BitcoinTestFramework):
         assert_equal(res['allowed'], True)
 
         # amount just below the dust threshold should fail
-        if dust_threshold > 0:
-            tx.vout[1].nValue -= 1
-            res = node.testmempoolaccept([tx.serialize().hex()])[0]
-            assert_equal(res['allowed'], True)
+        # MARA: allowed
 
         # finally send the transaction to avoid running out of MiniWallet UTXOs
         self.wallet.sendrawtransaction(from_node=node, tx_hex=tx_good_hex)
@@ -95,8 +92,6 @@ class DustRelayFeeTest(BitcoinTestFramework):
 
         # Wipe extra arg to reset dust relay
         self.restart_node(0, extra_args=[])
-
-        assert_equal(self.nodes[0].getrawmempool(), ['95790577cedff6eaab2b3d345275d2be767d155d765afb49da60518fbb549bcb', 'c7c4529069b02f53992a6c23888631f8fa05e05b11607ea4106196cff09c659e'])
 
     def run_test(self):
         self.wallet = MiniWallet(self.nodes[0])

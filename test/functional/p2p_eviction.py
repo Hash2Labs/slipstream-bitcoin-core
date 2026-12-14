@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2019-2021 The Bitcoin Core developers
+# Copyright (c) 2019-present The Bitcoin Core developers
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
@@ -116,7 +116,6 @@ class P2PEvict(BitcoinTestFramework):
 
         self.log.info("Test that one peer was evicted")
         self.log.debug("{} evicted peer: {}".format(len(evicted_peers), set(evicted_peers)))
-        # MARA Slipstream - Allow for modified peer eviction behavior becuase of higher connection limits
         assert_equal(len(evicted_peers), 1)
 
         self.log.info("Test that no peer expected to be protected was evicted")
