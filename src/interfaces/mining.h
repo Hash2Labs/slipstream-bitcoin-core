@@ -42,8 +42,9 @@ public:
     // Sigop cost per transaction, not including coinbase transaction.
     virtual std::vector<int64_t> getTxSigops() = 0;
 
-    /** Return fields needed to construct a coinbase transaction */
-    virtual node::CoinbaseTx getCoinbaseTx() = 0;
+    virtual CTransactionRef getCoinbaseTx() = 0;
+    virtual std::vector<unsigned char> getCoinbaseCommitment() = 0;
+    virtual int getWitnessCommitmentIndex() = 0;
 
     /**
      * Compute merkle path to the coinbase transaction
@@ -53,22 +54,9 @@ public:
     virtual std::vector<uint256> getCoinbaseMerklePath() = 0;
 
     /**
-     * Construct and broadcast the block. Modifies the template in place,
-     * updating the fields listed below as well as the merkle root.
+     * Construct and broadcast the block.
      *
-     * @param[in] version version block header field
-     * @param[in] timestamp time block header field (unix timestamp)
-     * @param[in] nonce nonce block header field
-     * @param[in] coinbase complete coinbase transaction (including witness)
-     *
-     * @note unlike the submitblock RPC, this method does NOT add the
-     *       coinbase witness automatically.
-     *
-     * @returns if the block was processed, does not necessarily indicate validity.
-     *
-     * @note Returns true if the block is already known, which can happen if
-     *       the solved block is constructed and broadcast by multiple nodes
-     *       (e.g. both the miner who constructed the template and the pool).
+     * @returns if the block was processed, independent of block validity
      */
     virtual bool submitSolution(uint32_t version, uint32_t timestamp, uint32_t nonce, CTransactionRef coinbase) = 0;
 
@@ -83,7 +71,7 @@ public:
      * On testnet this will additionally return a template with difficulty 1 if
      * the tip is more than 20 minutes old.
      */
-    virtual std::unique_ptr<BlockTemplate> waitNext(node::BlockWaitOptions options = {}) = 0;
+    virtual std::unique_ptr<BlockTemplate> waitNext(const node::BlockWaitOptions options = {}) = 0;
 
     /**
      * Interrupts the current wait for the next block template.
@@ -116,28 +104,20 @@ public:
      * @param[in] timeout     how long to wait for a new tip (default is forever)
      *
      * @retval BlockRef hash and height of the current chain tip after this call.
-     * @retval std::nullopt if the node is shut down or interrupt() is called.
+     * @retval std::nullopt if the node is shut down.
      */
     virtual std::optional<BlockRef> waitTipChanged(uint256 current_tip, MillisecondsDouble timeout = MillisecondsDouble::max()) = 0;
 
    /**
      * Construct a new block template.
      *
+     * During node initialization, this will wait until the tip is connected.
+     *
      * @param[in] options options for creating the block
-     * @param[in] cooldown wait for tip to be connected and IBD to complete.
-     *                     If the best header is ahead of the tip, wait for the
-     *                     tip to catch up. It's recommended to disable this on
-     *                     regtest and signets with only one miner, as these
-     *                     could stall.
      * @retval BlockTemplate a block template.
-     * @retval std::nullptr if the node is shut down or interrupt() is called.
+     * @retval std::nullptr if the node is shut down.
      */
-    virtual std::unique_ptr<BlockTemplate> createNewBlock(const node::BlockCreateOptions& options = {}, bool cooldown = true) = 0;
-
-    /**
-     * Interrupts createNewBlock and waitTipChanged.
-     */
-    virtual void interrupt() = 0;
+    virtual std::unique_ptr<BlockTemplate> createNewBlock(const node::BlockCreateOptions& options = {}) = 0;
 
     /**
      * Checks if a given block is valid.
@@ -160,11 +140,7 @@ public:
 };
 
 //! Return implementation of Mining interface.
-//!
-//! @param[in] wait_loaded waits for chainstate data to be loaded before
-//!                        returning. Used to prevent external clients from
-//!                        being able to crash the node during startup.
-std::unique_ptr<Mining> MakeMining(node::NodeContext& node, bool wait_loaded=true);
+std::unique_ptr<Mining> MakeMining(node::NodeContext& node);
 
 } // namespace interfaces
 

@@ -1,4 +1,4 @@
-// Copyright (c) 2023-present The Bitcoin Core developers
+// Copyright (c) 2023 The Bitcoin Core developers
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
@@ -21,8 +21,9 @@
 
 static CBlock CreateTestBlock()
 {
+    DataStream stream{benchmark::data::block413567};
     CBlock block;
-    SpanReader{benchmark::data::block413567} >> TX_WITH_WITNESS(block);
+    stream >> TX_WITH_WITNESS(block);
     return block;
 }
 
@@ -56,12 +57,14 @@ static void ReadRawBlockBench(benchmark::Bench& bench)
     const auto testing_setup{MakeNoLogFileContext<const TestingSetup>(ChainType::MAIN)};
     auto& blockman{testing_setup->m_node.chainman->m_blockman};
     const auto pos{blockman.WriteBlock(CreateTestBlock(), 413'567)};
+    std::vector<std::byte> block_data;
+    blockman.ReadRawBlock(block_data, pos); // warmup
     bench.run([&] {
-        const auto res{blockman.ReadRawBlock(pos)};
-        assert(res);
+        const auto success{blockman.ReadRawBlock(block_data, pos)};
+        assert(success);
     });
 }
 
-BENCHMARK(WriteBlockBench);
-BENCHMARK(ReadBlockBench);
-BENCHMARK(ReadRawBlockBench);
+BENCHMARK(WriteBlockBench, benchmark::PriorityLevel::HIGH);
+BENCHMARK(ReadBlockBench, benchmark::PriorityLevel::HIGH);
+BENCHMARK(ReadRawBlockBench, benchmark::PriorityLevel::HIGH);

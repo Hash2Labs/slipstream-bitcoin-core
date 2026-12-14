@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2019-present The Bitcoin Core developers
+# Copyright (c) 2019-2022 The Bitcoin Core developers
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
 """Test RPC misc output."""
@@ -15,9 +15,6 @@ from test_framework.util import (
 
 from test_framework.authproxy import JSONRPCException
 
-import http
-import subprocess
-
 
 class RpcMiscTest(BitcoinTestFramework):
     def set_test_params(self):
@@ -27,22 +24,11 @@ class RpcMiscTest(BitcoinTestFramework):
         node = self.nodes[0]
 
         self.log.info("test CHECK_NONFATAL")
-        msg_internal_bug = 'request.params[9].get_str() != "trigger_internal_bug"'
-        self.restart_node(0)  # Required to flush the chainstate
-        try:
-            node.echo(arg9="trigger_internal_bug")
-            assert False  # Must hit one of the exceptions below
-        except (
-                subprocess.CalledProcessError,
-                http.client.CannotSendRequest,
-                http.client.RemoteDisconnected,
-        ):
-            self.log.info("Restart node after crash")
-            assert_equal(-6, node.process.wait(timeout=10))
-            self.start_node(0)
-        except JSONRPCException as e:
-            assert_equal(e.error["code"], -1)
-            assert f"Internal bug detected: {msg_internal_bug}" in e.error["message"]
+        assert_raises_rpc_error(
+            -1,
+            'Internal bug detected: request.params[9].get_str() != "trigger_internal_bug"',
+            lambda: node.echo(arg9='trigger_internal_bug'),
+        )
 
         self.log.info("test max arg size")
         ARG_SZ_COMMON = 131071  # Common limit, used previously in the test framework, serves as a regression test
@@ -100,7 +86,7 @@ class RpcMiscTest(BitcoinTestFramework):
         assert_equal(node.getindexinfo(), {})
 
         # Restart the node with indices and wait for them to sync
-        self.restart_node(0, ["-txindex", "-blockfilterindex", "-coinstatsindex", "-txospenderindex"])
+        self.restart_node(0, ["-txindex", "-blockfilterindex", "-coinstatsindex"])
         self.wait_until(lambda: all(i["synced"] for i in node.getindexinfo().values()))
 
         # Returns a list of all running indices by default
@@ -111,11 +97,10 @@ class RpcMiscTest(BitcoinTestFramework):
                 "txindex": values,
                 "basic block filter index": values,
                 "coinstatsindex": values,
-                "txospenderindex": values,
             }
         )
         # Specifying an index by name returns only the status of that index
-        for i in {"txindex", "basic block filter index", "coinstatsindex", "txospenderindex"}:
+        for i in {"txindex", "basic block filter index", "coinstatsindex"}:
             assert_equal(node.getindexinfo(i), {i: values})
 
         # Specifying an unknown index name returns an empty result

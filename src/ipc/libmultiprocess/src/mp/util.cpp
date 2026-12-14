@@ -14,7 +14,6 @@
 #include <pthread.h>
 #include <sstream>
 #include <string>
-#include <sys/types.h>
 #include <sys/resource.h>
 #include <sys/socket.h>
 #include <sys/wait.h>
@@ -36,17 +35,6 @@ namespace fs = std::filesystem;
 
 namespace mp {
 namespace {
-
-std::vector<char*> MakeArgv(const std::vector<std::string>& args)
-{
-    std::vector<char*> argv;
-    argv.reserve(args.size() + 1);
-    for (const auto& arg : args) {
-        argv.push_back(const_cast<char*>(arg.c_str()));
-    }
-    argv.push_back(nullptr);
-    return argv;
-}
 
 //! Return highest possible file descriptor.
 size_t MaxFd()
@@ -81,7 +69,7 @@ std::string ThreadName(const char* exe_name)
     buffer << syscall(SYS_gettid);
 #elif defined(HAVE_PTHREAD_THREADID_NP)
     uint64_t tid = 0;
-    pthread_threadid_np(nullptr, &tid);
+    pthread_threadid_np(NULL, &tid);
     buffer << tid;
 #elif defined(HAVE_PTHREAD_GETTHREADID_NP)
     buffer << pthread_getthreadid_np();
@@ -102,7 +90,7 @@ std::string LogEscape(const kj::StringTree& string, size_t max_size)
                 result.append("\\\\");
             } else if (c < 0x20 || c > 0x7e) {
                 char escape[4];
-                snprintf(escape, sizeof(escape), "\\%02x", static_cast<unsigned char>(c));
+                snprintf(escape, 4, "\\%02x", c);
                 result.append(escape);
             } else {
                 result.push_back(c);
@@ -123,57 +111,35 @@ int SpawnProcess(int& pid, FdToArgsFn&& fd_to_args)
         throw std::system_error(errno, std::system_category(), "socketpair");
     }
 
-    // Evaluate the callback and build the argv array before forking.
-    //
-    // The parent process may be multi-threaded and holding internal library
-    // locks at fork time. In that case, running code that allocates memory or
-    // takes locks in the child between fork() and exec() can deadlock
-    // indefinitely. Precomputing arguments in the parent avoids this.
-    const std::vector<std::string> args{fd_to_args(fds[0])};
-    const std::vector<char*> argv{MakeArgv(args)};
-
     pid = fork();
     if (pid == -1) {
         throw std::system_error(errno, std::system_category(), "fork");
     }
-    // Parent process closes the descriptor for socket 0, child closes the
-    // descriptor for socket 1. On failure, the parent throws, but the child
-    // must _exit(126) (post-fork child must not throw).
+    // Parent process closes the descriptor for socket 0, child closes the descriptor for socket 1.
     if (close(fds[pid ? 0 : 1]) != 0) {
-        if (pid) {
-            (void)close(fds[1]);
-            throw std::system_error(errno, std::system_category(), "close");
-        }
-        static constexpr char msg[] = "SpawnProcess(child): close(fds[1]) failed\n";
-        const ssize_t writeResult = ::write(STDERR_FILENO, msg, sizeof(msg) - 1);
-        (void)writeResult;
-        _exit(126);
+        throw std::system_error(errno, std::system_category(), "close");
     }
-
     if (!pid) {
-        // Child process must close all potentially open descriptors, except
-        // socket 0. Do not throw, allocate, or do non-fork-safe work here.
+        // Child process must close all potentially open descriptors, except socket 0.
         const int maxFd = MaxFd();
         for (int fd = 3; fd < maxFd; ++fd) {
             if (fd != fds[0]) {
                 close(fd);
             }
         }
-
-        execvp(argv[0], argv.data());
-        // NOTE: perror() is not async-signal-safe; calling it here in a
-        // post-fork child may deadlock in multithreaded parents.
-        // TODO: Report errors to the parent via a pipe (e.g. write errno)
-        // so callers can get diagnostics without relying on perror().
-        perror("execvp failed");
-        _exit(127);
+        ExecProcess(fd_to_args(fds[0]));
     }
     return fds[1];
 }
 
 void ExecProcess(const std::vector<std::string>& args)
 {
-    const std::vector<char*> argv{MakeArgv(args)};
+    std::vector<char*> argv;
+    argv.reserve(args.size());
+    for (const auto& arg : args) {
+        argv.push_back(const_cast<char*>(arg.c_str()));
+    }
+    argv.push_back(nullptr);
     if (execvp(argv[0], argv.data()) != 0) {
         perror("execvp failed");
         if (errno == ENOENT && !args.empty()) {
@@ -186,7 +152,7 @@ void ExecProcess(const std::vector<std::string>& args)
 int WaitProcess(int pid)
 {
     int status;
-    if (::waitpid(pid, &status, /*options=*/0) != pid) {
+    if (::waitpid(pid, &status, 0 /* options */) != pid) {
         throw std::system_error(errno, std::system_category(), "waitpid");
     }
     return status;

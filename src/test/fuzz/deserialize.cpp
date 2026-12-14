@@ -17,7 +17,6 @@
 #include <net.h>
 #include <netbase.h>
 #include <netgroup.h>
-#include <node/blockstorage.h>
 #include <node/utxo_snapshot.h>
 #include <primitives/block.h>
 #include <protocol.h>
@@ -35,7 +34,6 @@
 #include <optional>
 #include <stdexcept>
 
-using kernel::CBlockFileInfo;
 using node::SnapshotMetadata;
 
 void initialize_deserialize()
@@ -84,8 +82,9 @@ T Deserialize(DataStream ds)
 template <typename T>
 void DeserializeFromFuzzingInput(FuzzBufferType buffer, T&& obj)
 {
+    DataStream ds{buffer};
     try {
-        SpanReader{buffer} >> obj;
+        ds >> obj;
     } catch (const std::ios_base::failure&) {
         throw invalid_fuzzing_input_exception();
     }

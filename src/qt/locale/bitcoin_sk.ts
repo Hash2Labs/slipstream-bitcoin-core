@@ -228,7 +228,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>The passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
-        <translation type="unfinished">Zadaná prístupová fráza na dešifrovanie peňaženky je nesprávna. Obsahuje nulový znak (t.j. - bajt s hodnotou nula). Ak bola prístupová fráza nastavená verziou tohto softvéru pred verziou 25.0, skúste to znova s použitím iba znakov až po — ale nezahrňujúc — prvý nulový znak. Ak sa vám to podarí, prosím nastavte novú prístupovú frázu, aby ste tomuto problému predišli v budúcnosti.</translation>
+        <translation type="unfinished">Zadaná prístupová fráza na dešifrovanie peňaženky je nesprávna. Obsahuje nulový znak (tj - bajt s hodnotou nula). Ak bola prístupová fráza nastavená verziou tohto softvéru pred verziou 25.0, skúste to znova s použitím iba znakov až po — ale nezahrňujúc — prvý nulový znak. Ak sa vám to podarí, prosím nastavte novú prístupovú frázu, aby ste tomuto problému predišli v budúcnosti.</translation>
     </message>
     <message>
         <source>Wallet passphrase was successfully changed.</source>
@@ -1122,16 +1122,6 @@ Proces migrácie vytvorí zálohu peňaženky pred samotnou migráciou. Tento z�
         <translation type="unfinished">Vyriešiteľné, ale nesledované skripty boli presunuté do novej peňaženky s názvom '%1'.</translation>
     </message>
     <message>
-        <source>Restore Wallet</source>
-        <extracomment>Title of progress window which is displayed when wallets are being restored.</extracomment>
-        <translation type="unfinished">Obnoviť peňaženku</translation>
-    </message>
-    <message>
-        <source>Restoring Wallet &lt;b&gt;%1&lt;/b&gt;…</source>
-        <extracomment>Descriptive text of the restore wallets progress window which indicates to the user that wallets are currently being restored.</extracomment>
-        <translation type="unfinished">Obnovovanie peňaženky &lt;b&gt;%1&lt;/b&gt;…</translation>
-    </message>
-    <message>
         <source>Migration failed</source>
         <translation type="unfinished">Migrácia zlyhala</translation>
     </message>
@@ -1253,6 +1243,10 @@ Proces migrácie vytvorí zálohu peňaženky pred samotnou migráciou. Tento z�
     <message>
         <source>Disable Private Keys</source>
         <translation type="unfinished">Vypnúť súkromné kľúče</translation>
+    </message>
+    <message>
+        <source>Make a blank wallet. Blank wallets do not initially have private keys or scripts. Private keys and addresses can be imported, or an HD seed can be set, at a later time.</source>
+        <translation type="unfinished">Vytvoriť prázdnu peňaženku. Prázdne peňaženky na začiatku nemajú žiadne súkromné kľúče ani skripty. Neskôr môžu byť importované súkromné kľúče a adresy alebo nastavená HD inicializácia.</translation>
     </message>
     <message>
         <source>Make Blank Wallet</source>
@@ -1981,13 +1975,9 @@ Proces migrácie vytvorí zálohu peňaženky pred samotnou migráciou. Tento z�
         <source>Could not sign any more inputs.</source>
         <translation type="unfinished">Nie je možné podpísať žiadne ďalšie vstupy.</translation>
     </message>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished">
-            <numerusform />
-            <numerusform />
-            <numerusform />
-        </translation>
+    <message>
+        <source>Signed %1 inputs, but more signatures are still required.</source>
+        <translation type="unfinished">Podpísaných %1 vstupov, no ešte sú požadované ďalšie podpisy.</translation>
     </message>
     <message>
         <source>Signed transaction successfully. Transaction is ready to broadcast.</source>
@@ -2046,13 +2036,9 @@ Proces migrácie vytvorí zálohu peňaženky pred samotnou migráciou. Tento z�
         <source>or</source>
         <translation type="unfinished">alebo</translation>
     </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished">
-            <numerusform />
-            <numerusform />
-            <numerusform />
-        </translation>
+    <message>
+        <source>Transaction has %1 unsigned inputs.</source>
+        <translation type="unfinished">Transakcia má %1 nepodpísaných vstupov.</translation>
     </message>
     <message>
         <source>Transaction is missing some information about inputs.</source>
@@ -2342,6 +2328,10 @@ Ak ste dostali túto chybu mali by ste požiadať obchodníka o URI kompatibiln�
     <message>
         <source>Transaction Relay</source>
         <translation type="unfinished">Prenos transakcií</translation>
+    </message>
+    <message>
+        <source>Starting Block</source>
+        <translation type="unfinished">Počiatočný blok</translation>
     </message>
     <message>
         <source>Synced Headers</source>
@@ -2961,7 +2951,7 @@ Pre viac informácií o používaní tejto konzoly napíšte %6.
     </message>
     <message>
         <source>Using the fallbackfee can result in sending a transaction that will take several hours or days (or never) to confirm. Consider choosing your fee manually or wait until you have validated the complete chain.</source>
-        <translation type="unfinished">Použitie núdzového poplatku („fallbackfee“) môže vyústiť v transakciu, ktoré bude trvať hodiny alebo dni (prípadne večnosť), kým bude potvrdená. Zvážte preto ručné nastavenie poplatku, prípadne počkajte, až sa Vám kompletne skontroluje reťazec blokov.</translation>
+        <translation type="unfinished">Použitie núdzového poplatku („fallbackfee“) môže vyústiť v transakciu, ktoré bude trvat hodiny nebo dny (prípadne večnosť), kým bude potvrdená. Zvážte preto ručné nastaveníe poplatku, prípadne počkajte, až sa Vám kompletne zvaliduje reťazec blokov.</translation>
     </message>
     <message>
         <source>Warning: Fee estimation is currently not possible.</source>
@@ -3037,7 +3027,7 @@ Poznámka: Keďže poplatok je počítaný za bajt, poplatok pri sadzbe "100 sat
     </message>
     <message>
         <source>With Replace-By-Fee (BIP-125) you can increase a transaction's fee after it is sent. Without this, a higher fee may be recommended to compensate for increased transaction delay risk.</source>
-        <translation type="unfinished">S dodatočným navýšením poplatku (BIP-125, tzv. „Replace-By-Fee“) môžete zvýšiť poplatok aj po odoslaní. Bez toho by mohol byť navrhnutý väčší transakčný poplatok, aby kompenzoval zvýšené riziko omeškania transakcie.</translation>
+        <translation type="unfinished">S dodatočným navýšením poplatku (BIP-125, tzv. „Replace-By-Fee“), môžete zvýšiť poplatok aj po odoslaní. Bez toho, by mohol byť navrhnutý väčší transakčný poplatok, aby kompenzoval zvýšené riziko omeškania transakcie.</translation>
     </message>
     <message>
         <source>Clear &amp;All</source>
@@ -3222,6 +3212,10 @@ Poznámka: Keďže poplatok je počítaný za bajt, poplatok pri sadzbe "100 sat
     <message>
         <source>The amount exceeds your balance.</source>
         <translation type="unfinished">Suma je vyššia ako váš zostatok.</translation>
+    </message>
+    <message>
+        <source>The total exceeds your balance when the %1 transaction fee is included.</source>
+        <translation type="unfinished">Celková suma prevyšuje váš zostatok ak sú započítané aj transakčné poplatky %1.</translation>
     </message>
     <message>
         <source>Duplicate address found: addresses should only be used once each.</source>
@@ -3992,7 +3986,7 @@ Choďte do Súbor &gt; Otvoriť Peňaženku, pre načítanie peňaženky.
     </message>
     <message>
         <source>Can't sign transaction.</source>
-        <translation type="unfinished">Nemôzeme podpíaať transakciu.</translation>
+        <translation type="unfinished">Nemôžeme podpísať transakciu.</translation>
     </message>
     <message>
         <source>Could not commit transaction</source>
@@ -4186,6 +4180,10 @@ Choďte do Súbor &gt; Otvoriť Peňaženku, pre načítanie peňaženky.
         <translation type="unfinished">Upozornenie: Boli zistené súkromné kľúče v peňaženke {%s} so zakázanými súkromnými kľúčmi.</translation>
     </message>
     <message>
+        <source>Warning: We do not appear to fully agree with our peers! You may need to upgrade, or other nodes may need to upgrade.</source>
+        <translation type="unfinished">Varovanie: Zjavne sa úplne nezhodujeme s našimi peer-mi! Možno potrebujete prejsť na novšiu verziu alebo ostatné uzly potrebujú vyššiu verziu.</translation>
+    </message>
+    <message>
         <source>Witness data for blocks after height %d requires validation. Please restart with -reindex.</source>
         <translation type="unfinished">Svedecké údaje pre bloky za výškou %d vyžadujú overenie. Prosím reštartujte s parametrom -reindex.</translation>
     </message>
@@ -4288,6 +4286,14 @@ Choďte do Súbor &gt; Otvoriť Peňaženku, pre načítanie peňaženky.
         <translation type="unfinished">Možnosť „-checkpoints“ je nastavená, ale kontrolné body boli odstránené. Táto možnosť nemá žiadny účinok.</translation>
     </message>
     <message>
+        <source>Option '-maxorphantx' is set but no longer has any effect (see release notes). Please remove it from your configuration.</source>
+        <translation type="unfinished">Možnosť „-maxorphantx“ je nastavená, ale už nemá žiadny účinok (pozri poznámky k vydaniu). Odstráňte ju z konfigurácie.</translation>
+    </message>
+    <message>
+        <source>Options '-datacarrier' or '-datacarriersize' are set but are marked as deprecated. They will be removed in a future version.</source>
+        <translation type="unfinished">Možnosti „-datacarrier“ alebo „-datacarriersize“ sú nastavené, ale označené ako zastarané. V budúcej verzii budú odstránené.</translation>
+    </message>
+    <message>
         <source>Outbound connections restricted to CJDNS (-onlynet=cjdns) but -cjdnsreachable is not provided</source>
         <translation type="unfinished">Odchádzajúce spojenia sú obmedzené na CJDNS (-onlynet=cjdns) ale neoblo zadané "-cjdnsreachable"</translation>
     </message>
@@ -4378,6 +4384,10 @@ Nepodarilo sa obnoviť zálohu peňaženky.</translation>
         <translation type="unfinished">"whitebind" môže byť použité len pre prichádzajúce spojenia (bolo zadané "out")</translation>
     </message>
     <message>
+        <source>-paytxfee is deprecated and will be fully removed in v31.0.</source>
+        <translation type="unfinished">-paytxfee je zastaraný a bude úplne odstránený vo verzii v31.0.</translation>
+    </message>
+    <message>
         <source>A fatal internal error occurred, see debug.log for details: </source>
         <translation type="unfinished">Nastala kritická interná chyba, pozrite súbor debug.log pre detaily: </translation>
     </message>
@@ -4396,6 +4406,10 @@ Nepodarilo sa obnoviť zálohu peňaženky.</translation>
     <message>
         <source>Can't spend unconfirmed version 3 pre-selected input with a version %d tx</source>
         <translation type="unfinished">Nemožno minúť nepotvrdený predvolený vstup verzie 3 s verziou %d tx</translation>
+    </message>
+    <message>
+        <source>Cannot add WalletDescriptor to a non-descriptor wallet</source>
+        <translation type="unfinished">Nie je možné pridať deskriptor peňaženky do peňaženky bez deskriptora</translation>
     </message>
     <message>
         <source>Cannot write to directory '%s'; check permissions.</source>
@@ -4446,12 +4460,20 @@ Nepodarilo sa obnoviť zálohu peňaženky.</translation>
         <translation type="unfinished">Šifrovanie eliptickými krivkami neprešlo internou kontrolou správnosti. %s sa ukončí.</translation>
     </message>
     <message>
+        <source>Error creating %s</source>
+        <translation type="unfinished">Chyba pri vytváraní %s</translation>
+    </message>
+    <message>
         <source>Error initializing block database</source>
         <translation type="unfinished">Chyba inicializácie databázy blokov</translation>
     </message>
     <message>
         <source>Error loading %s</source>
         <translation type="unfinished">Chyba načítania %s</translation>
+    </message>
+    <message>
+        <source>Error loading %s: Private keys can only be disabled during creation</source>
+        <translation type="unfinished">Chyba pri načítaní %s: Súkromné kľúče môžu byť zakázané len počas vytvárania</translation>
     </message>
     <message>
         <source>Error loading %s: Wallet corrupted</source>
@@ -4602,6 +4624,10 @@ Nepodarilo sa obnoviť zálohu peňaženky.</translation>
         <translation type="unfinished">Pri zápise bloku sa nepodarilo zatvoriť súbor.</translation>
     </message>
     <message>
+        <source>Failed to connect best block (%s).</source>
+        <translation type="unfinished">Nepodarilo sa pripojiť najlepší blok (%s).</translation>
+    </message>
+    <message>
         <source>Failed to disconnect block.</source>
         <translation type="unfinished">Nepodarilo sa odpojiť blok.</translation>
     </message>
@@ -4624,6 +4650,14 @@ Nepodarilo sa obnoviť zálohu peňaženky.</translation>
     <message>
         <source>Failed to write block.</source>
         <translation type="unfinished">Nepodarilo sa zapísať blok.</translation>
+    </message>
+    <message>
+        <source>Failed to write to block index database.</source>
+        <translation type="unfinished">Nepodarilo sa zapísať do databázy indexov blokov.</translation>
+    </message>
+    <message>
+        <source>Failed to write to coin database.</source>
+        <translation type="unfinished">Nepodarilo sa zapísať do databázy mincí.</translation>
     </message>
     <message>
         <source>Failed to write undo data.</source>
@@ -4676,6 +4710,10 @@ Nepodarilo sa obnoviť zálohu peňaženky.</translation>
     <message>
         <source>Invalid P2P permission: '%s'</source>
         <translation type="unfinished">Neplatné oprávnenie P2P: '%s'</translation>
+    </message>
+    <message>
+        <source>Invalid amount for %s=&lt;amount&gt;: '%s' (must be at least %s)</source>
+        <translation type="unfinished">Neplatné množstvo pre %s=&lt;amount&gt;: '%s' (musí byť aspoň %s)</translation>
     </message>
     <message>
         <source>Invalid amount for %s=&lt;amount&gt;: '%s'</source>
@@ -4876,6 +4914,10 @@ Nepodarilo sa obnoviť zálohu peňaženky.</translation>
     <message>
         <source>This is the minimum transaction fee you pay on every transaction.</source>
         <translation type="unfinished">Toto je minimálny poplatok za transakciu pri každej transakcii.</translation>
+    </message>
+    <message>
+        <source>This is the transaction fee you will pay if you send a transaction.</source>
+        <translation type="unfinished">Toto je poplatok za transakciu pri odoslaní transakcie.</translation>
     </message>
     <message>
         <source>Transaction %s does not belong to this wallet</source>

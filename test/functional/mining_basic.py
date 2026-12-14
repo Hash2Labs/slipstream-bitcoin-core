@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2014-present The Bitcoin Core developers
+# Copyright (c) 2014-2022 The Bitcoin Core developers
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
 """Test mining RPCs
@@ -300,7 +300,7 @@ class MiningTest(BitcoinTestFramework):
         self.send_transactions(utxos[:LARGE_TXS_COUNT], HIGH_FEERATE, LARGE_VSIZE)
 
         # Send 2 normal transactions with a lower fee rate
-        NORMAL_VSIZE = int(2000 / WITNESS_SCALE_FACTOR)
+        NORMAL_VSIZE = int(1000 / WITNESS_SCALE_FACTOR)
         NORMAL_FEERATE = Decimal("0.0001")
         self.send_transactions(utxos[LARGE_TXS_COUNT:LARGE_TXS_COUNT + 2], NORMAL_FEERATE, NORMAL_VSIZE)
 
@@ -344,7 +344,7 @@ class MiningTest(BitcoinTestFramework):
         # Lowering the -blockreservedweight by 4000 will allow for two more transactions.
         self.restart_node(0, extra_args=["-blockreservedweight=4000"])
         self.verify_block_template(
-            expected_tx_count=12,
+            expected_tx_count=10,
             expected_weight=MAX_BLOCK_WEIGHT - 4000,
         )
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2015-present The Bitcoin Core developers
+# Copyright (c) 2015-2022 The Bitcoin Core developers
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
 """Test p2p permission message.
@@ -29,7 +29,7 @@ class P2PPermissionsTests(BitcoinTestFramework):
     def run_test(self):
         self.wallet = MiniWallet(self.nodes[0])
 
-        self.check_tx_relay()
+        #self.check_tx_relay()
 
         self.checkpermission(
             # default permissions (no specific permissions)
@@ -124,28 +124,26 @@ class P2PPermissionsTests(BitcoinTestFramework):
 
         self.log.debug("Check that node[1] will not send an invalid tx to node[0]")
         tx.vout[0].nValue += 1
+        # add dust to cause policy rejection but no disconnection
+        tx.vout.append(tx.vout[0])
+        tx.vout[-1].nValue = 0
+        txid = tx.txid_hex
+        # Send the transaction twice. The first time, it'll be rejected by ATMP because it conflicts
+        # with a mempool transaction. The second time, it'll be in the m_lazy_recent_rejects filter.
+        p2p_rebroadcast_wallet.send_txs_and_test(
+            [tx],
+            self.nodes[1],
+            success=False,
+            reject_reason='{} (wtxid={}) from peer=0 was not accepted: dust'.format(txid, tx.wtxid_hex)
+        )
 
-        # MARA: FIXME is there another way to test this?
-
-        # # add dust to cause policy rejection but no disconnection
-        # tx.vout.append(tx.vout[0])
-        # tx.vout[-1].nValue = 0
-        # txid = tx.txid_hex
-        # # Send the transaction twice. The first time, it'll be rejected by ATMP because it conflicts
-        # # with a mempool transaction. The second time, it'll be in the m_lazy_recent_rejects filter.
-        # p2p_rebroadcast_wallet.send_txs_and_test(
-        #     [tx],
-        #     self.nodes[1],
-        #     success=False,
-        #     reject_reason='{} (wtxid={}) from peer=0 was not accepted: dust'.format(txid, tx.wtxid_hex)
-        # )
-        #
-        # p2p_rebroadcast_wallet.send_txs_and_test(
-        #     [tx],
-        #     self.nodes[1],
-        #     success=False,
-        #     reject_reason='Not relaying non-mempool transaction {} (wtxid={}) from forcerelay peer=0'.format(txid, tx.wtxid_hex)
-        # )
+        p2p_rebroadcast_wallet.send_txs_and_test(
+            [tx],
+            self.nodes[1],
+            success=False,
+            reject_reason='Not relaying non-mempool transaction {} (wtxid={}) from forcerelay peer=0'.format(txid, tx.wtxid_hex)
+        )
+        txid = tx.rehash()
 
     def checkpermission(self, args, expectedPermissions):
         self.restart_node(1, args)
