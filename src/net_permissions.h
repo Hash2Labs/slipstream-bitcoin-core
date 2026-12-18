@@ -20,6 +20,8 @@ extern const std::vector<std::string> NET_PERMISSIONS_DOC;
 constexpr bool DEFAULT_WHITELISTRELAY = true;
 /** Default for -whitelistforcerelay. */
 constexpr bool DEFAULT_WHITELISTFORCERELAY = false;
+/** Default for -whitelistonlyrelay. */
+constexpr bool DEFAULT_WHITELISTONLYRELAY = false;
 
 enum class NetPermissionFlags : uint32_t {
     None = 0,
