@@ -6018,6 +6018,12 @@ bool PeerManagerImpl::SendMessages(CNode& node)
                     if (!tx_relay->m_relay_txs) tx_relay->m_tx_inventory_to_send.clear();
                 }
 
+                // If whitelist-only-relay is set, only relay to peers with the
+                // Relay permission.
+                if (fSendTrickle && m_opts.whitelist_only_relay && !node.HasPermission(NetPermissionFlags::Relay)) {
+                    tx_relay->m_tx_inventory_to_send.clear();
+                }
+
                 // Respond to BIP35 mempool requests
                 if (fSendTrickle && tx_relay->m_send_mempool) {
                     auto vtxinfo = m_mempool.infoAll();
