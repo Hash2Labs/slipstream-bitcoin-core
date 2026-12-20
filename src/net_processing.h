@@ -80,6 +80,8 @@ public:
     struct Options {
         //! Whether this node is running in -blocksonly mode
         bool ignore_incoming_txs{DEFAULT_BLOCKSONLY};
+        //! Only relay transactions to peers with the 'relay' permission
+        bool whitelist_only_relay{DEFAULT_WHITELISTONLYRELAY};
         //! Whether transaction reconciliation protocol is enabled
         bool reconcile_txs{DEFAULT_TXRECONCILIATION_ENABLE};
         //! Number of non-mempool transactions to keep around for block reconstruction. Includes
