@@ -366,6 +366,7 @@ BASE_SCRIPTS = [
     'wallet_musig.py',
     'wallet_timelock.py',
     'p2p_permissions.py',
+    'p2p_whitelistonlyrelay.py',
     'feature_blocksdir.py',
     'wallet_startup.py',
     'p2p_private_broadcast_retry_v1.py',

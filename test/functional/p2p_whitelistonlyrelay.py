@@ -8,10 +8,6 @@ Test that transactions are only relayed to peers with the 'relay'
 permission when -whitelistonlyrelay is enabled.
 """
 
-import time
-
-from test_framework.messages import MSG_TX, MSG_WTX
-from test_framework.p2p import P2PInterface
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import assert_equal, p2p_port
 from test_framework.wallet import MiniWallet
@@ -46,7 +42,6 @@ class P2PWhitelistOnlyRelay(BitcoinTestFramework):
 
         self.log.info("Connect node 2 to node 0's normal port")
         self.nodes[2].addnode(f"127.0.0.1:{p2p_port(0)}", "onetry")
-        z
         # Wait for version handshake to complete on both peers before submitting tx.
         self.wait_until(lambda: len(self.nodes[0].getpeerinfo()) == 2 and all(p.get('relaytxes') for p in self.nodes[0].getpeerinfo()))
 
