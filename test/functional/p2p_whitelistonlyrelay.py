@@ -8,10 +8,6 @@ Test that transactions are only relayed to peers with the 'relay'
 permission when -whitelistonlyrelay is enabled.
 """
 
-import time
-
-from test_framework.messages import MSG_TX, MSG_WTX
-from test_framework.p2p import P2PInterface
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import assert_equal, p2p_port
 from test_framework.wallet import MiniWallet
